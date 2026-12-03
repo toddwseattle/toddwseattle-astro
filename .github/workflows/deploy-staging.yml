@@ -1,9 +1,7 @@
 name: Deploy to Staging
 
+# Deploys only after CI passes on a push to main.
 on:
-  push:
-    branches:
-      - main
   workflow_run:
     workflows:
       - CI
@@ -16,9 +14,7 @@ jobs:
   deploy-staging:
     name: Build & Deploy to Staging
     runs-on: ubuntu-latest
-    if: |
-      github.event_name == 'push' ||
-      github.event.workflow_run.conclusion == 'success'
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
     permissions:
       contents: read
       statuses: write
@@ -27,6 +23,9 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4.2.0
+        with:
+          # Deploy exactly the commit CI verified
+          ref: ${{ github.event.workflow_run.head_sha }}
 
       - name: Set up Node.js
         uses: actions/setup-node@v4.1.0
