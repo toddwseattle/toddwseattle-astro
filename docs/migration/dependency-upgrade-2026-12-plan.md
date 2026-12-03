@@ -1,0 +1,251 @@
+# Dependency Upgrade Plan — December 2026
+
+**Status:** Plan only. Nothing upgraded yet.
+**Assessed:** 2026-12-03
+**Previous round:** [dependency-upgrade-2026-09.md](./dependency-upgrade-2026-09.md)
+
+## TL;DR
+
+The site is in better shape than it looks. The lockfile already has **Astro 7.4.14, which
+is current**. Vite 8.4.1 and Vitest 5.1.2 are current too, and `npm audit` reports
+**0 vulnerabilities**. What's actually out of date:
+
+1. **React 18 → 19**, which brings `@astrojs/react` 6 → 7 and `framer-motion` 11 → 14
+   with it. A trial upgrade passed: `astro check`, all 70 tests and all 61 pages built.
+2. **`prettier-plugin-astro` 0.14 → 1.1.2.** The September inline-whitespace blocker is
+   **fixed** in 1.1.2 when paired with `astroCompressHTML: true`. Rendered text matched
+   the current build on all 61 pages.
+3. **Patch and minor bumps** to Astro integrations, Tailwind, Playwright, jsdom 31 and
+   others.
+4. **CI tooling.** The GitHub Actions are pinned to 2024-era versions, and Node 26 is now
+   the Active LTS.
+
+**Hold:** TypeScript 7. `astro check` refuses to run on it (details below).
+
+## Baseline (before any change)
+
+| Check              | Result                             |
+| ------------------ | ---------------------------------- |
+| `npm ci`           | ✅ 673 packages                    |
+| `npm audit`        | ✅ 0 vulnerabilities               |
+| `npx astro check`  | ✅ 0 errors / 0 warnings / 0 hints |
+| `npm run test:run` | ✅ 15 files, 70 tests              |
+| `npm run build`    | ✅ 61 pages                        |
+| `npm run test:e2e` | not run in this assessment         |
+
+## Inventory
+
+Lock = the version currently resolved in `package-lock.json`.
+
+### Runtime dependencies
+
+| Package                                                     | Lock    | Latest      | Gap      | Action                                      |
+| ----------------------------------------------------------- | ------- | ----------- | -------- | ------------------------------------------- |
+| `astro`                                                     | 7.4.14  | 7.4.14      | —        | Raise floor in `package.json` from `^7.3.3` |
+| `@astrojs/markdown-remark`                                  | 7.3.1   | 7.3.10      | patch    | Phase 1                                     |
+| `@astrojs/react`                                            | 6.0.6   | **7.1.9**   | major    | Phase 2 (with React 19)                     |
+| `@astrojs/rss`                                              | 4.0.19  | 4.0.20      | patch    | Phase 1                                     |
+| `@astrojs/sitemap`                                          | 3.7.4   | 3.7.7       | patch    | Phase 1                                     |
+| `tailwindcss`, `@tailwindcss/vite`                          | 4.3.3   | 4.3.5       | patch    | Phase 1                                     |
+| `react`, `react-dom`                                        | 18.3.1  | **19.3.1**  | major    | Phase 2                                     |
+| `framer-motion`                                             | 11.18.2 | **14.14.0** | 3 majors | Phase 2. Consider renaming to `motion`      |
+| `@fortawesome/*`, `@fontsource/*`, `astro-seo`, `reveal.js` | —       | current     | —        | None                                        |
+
+### Dev dependencies
+
+| Package                    | Lock    | Latest      | Gap   | Action                               |
+| -------------------------- | ------- | ----------- | ----- | ------------------------------------ |
+| `typescript`               | 6.0.3   | **7.0.2**   | major | **Hold.** See below                  |
+| `@astrojs/check`           | 0.9.10  | 0.9.12      | patch | Phase 1                              |
+| `@types/react`, `-dom`     | 18.3.x  | 19.3.x      | major | Phase 2 (with React)                 |
+| `prettier-plugin-astro`    | 0.14.1  | **1.1.2**   | major | Phase 3                              |
+| `prettier`                 | 3.9.8   | 3.10.2      | minor | Phase 3                              |
+| `jsdom`                    | 30.1.1  | 31.0.1      | major | Phase 1. Tests pass on 31            |
+| `@playwright/test`         | 1.63.0  | 1.65.2      | minor | Phase 1. Reinstall browsers          |
+| `lighthouse`               | 13.5.0  | 13.7.0      | minor | Phase 1, **or remove** (see cleanup) |
+| `@types/node`              | 26.6.2  | latest 26.x | minor | Phase 1                              |
+| `baseline-browser-mapping` | 2.11.25 | 2.11.42     | patch | Phase 1                              |
+| `vitest`                   | 5.1.2   | 5.1.2       | —     | Raise floor from `^5.0.1`            |
+
+### Transitive build tooling (comes from Astro, not pinned directly)
+
+| Tool                   | Lock  | Notes                                          |
+| ---------------------- | ----- | ---------------------------------------------- |
+| Vite                   | 8.4.1 | Current. Astro 7.4 requires `^8.4.0`           |
+| Rolldown               | 1.3.4 | Vite 8's bundler, replacing esbuild and Rollup |
+| `@vitejs/plugin-react` | 5.2.0 | Moves to 6.x (Oxc JSX) with `@astrojs/react` 7 |
+| Zod                    | 4.6.7 | Through `astro/zod`                            |
+
+### Runtime and tooling
+
+| Item                                     | Current                                     | Latest / recommended                                                        |
+| ---------------------------------------- | ------------------------------------------- | --------------------------------------------------------------------------- |
+| Node (`engines`, `.nvmrc`, CI)           | `>=24`, `24`, `24`                          | **26.14.0 "Lithium" (Active LTS)**. 24.23.0 "Krypton" is in Maintenance LTS |
+| npm                                      | whatever setup-node ships (11.x on Node 24) | 12.2.3 (optional)                                                           |
+| `actions/checkout`                       | `v4.2.0`                                    | Newer majors exist. Verify the current one                                  |
+| `actions/setup-node`                     | `v4.1.0`                                    | Newer majors exist. Verify the current one                                  |
+| `FirebaseExtended/action-hosting-deploy` | `v0` (floating)                             | Fine, but consider pinning a SHA                                            |
+
+Astro 7.4 and `@astrojs/react` 7.1 both require **Node ≥ 22.23.4**. CI's Node 24 meets
+that. A dev machine still on an older 22.x patch does not.
+
+## Blocker: TypeScript 7
+
+Trial result:
+
+```
+[ERROR] [check] astro check does not currently support TypeScript 7.0.
+To continue using astro check, install TypeScript 6 instead.
+astro check will be deprecated in a future Astro release. Experimental support for
+type-checking Astro files with TypeScript 7.1+ is available through
+@astrojs/ts-content-mapper.
+```
+
+`@astrojs/check@0.9.12` peers on `typescript: ^5 || ^6`. CI runs `npx astro check`, so
+TypeScript 7 would break CI.
+
+**Decision:** stay on `typescript@^6`. Track `@astrojs/ts-content-mapper` and revisit when
+TS 7.1 ships and the mapper is out of experimental. Plan that as its own change, because
+it replaces the type-check step in `ci.yml` and the `ci` script.
+
+## Trial results
+
+Each trial ran on a throwaway install and was then reverted.
+
+| Trial                                                                                                                      | `astro check` | Tests | Build       |
+| -------------------------------------------------------------------------------------------------------------------------- | ------------- | ----- | ----------- |
+| React 19 + `@types/react` 19 + `@astrojs/react` 7 + `framer-motion` 14                                                     | ✅ 0/0/0      | ✅ 70 | ✅ 61 pages |
+| + `@astrojs/check` 0.9.12, Playwright 1.65, jsdom 31, Prettier 3.10, plugin 1.1.2, lighthouse, `@types/node`, `npm update` | ✅ 0/0/0      | ✅ 70 | ✅          |
+| + TypeScript 7                                                                                                             | ❌ refused    | —     | —           |
+
+### `prettier-plugin-astro` 1.1.2: whitespace re-test
+
+In September the 1.0.1 plugin was held back because it moved punctuation after `</a>`
+onto a new line ("Envorso **,** and"). This time I ran the formatter over every `.astro`
+file and compared against the current build:
+
+| Plugin | Prettier option           | Files reformatted | Rendered `innerText`, 61 pages | Routes    |
+| ------ | ------------------------- | ----------------- | ------------------------------ | --------- |
+| 1.1.2  | `astroCompressHTML: true` | 23                | **0 pages differ** ✅          | identical |
+| 1.1.2  | (unset)                   | 25                | spot-checked only              | —         |
+
+The 1.0.0 changelog says to set `astroCompressHTML` to match the `compressHTML` value in
+`astro.config.mjs`, which is `true` here. **Use that setting.** The test compared
+Chromium `document.body.innerText`, the method from step 2 of the September
+verification.
+
+## Upgrade plan
+
+Ship each phase as its own PR so a regression points at one cause. Every phase uses the
+same gate:
+
+- **Gate:** `npm run ci`, `npm run build`, `npm run test:e2e`, plus the route-parity and
+  `innerText` diffs from the
+  [September verification method](./dependency-upgrade-2026-09.md#verification-method).
+  Phases 2 and 3 also need the visual sweep.
+
+### Phase 0: Runtime and CI (small, do first)
+
+- [ ] Bump `actions/checkout` and `actions/setup-node` to their current majors in all
+      three workflows (`ci.yml`, `deploy-staging.yml`, `deploy-prod.yml`). The newer
+      majors run on the Node 24 Actions runtime. Read their release notes for
+      `persist-credentials` and cache-default changes.
+- [ ] Move to **Node 26 LTS**: `.nvmrc`, `.node-version`, `node-version:` in the three
+      workflows, and `engines.node` → `">=24"` (keep 24 allowed) or `">=26"`. Optional but
+      cheap: Node 24 stays supported until its Maintenance LTS ends in April 2028.
+      Node 26 ships npm 11.x.
+- [ ] Optional: npm 12. It needs Node `^22.22.2 || ^24.15.0 || >=26`. Only adopt it if you
+      also pin it, with a `packageManager` field or a step in CI, so lockfiles don't churn
+      between machines.
+
+### Phase 1: Safe bumps (no code changes expected)
+
+```bash
+npm i astro@^7.4.14 @astrojs/markdown-remark@latest @astrojs/rss@latest \
+      @astrojs/sitemap@latest tailwindcss@latest @tailwindcss/vite@latest
+npm i -D @astrojs/check@latest @playwright/test@latest jsdom@^31 \
+      @types/node@^26 baseline-browser-mapping@latest vitest@^5.1.2
+npx playwright install chromium
+```
+
+- [ ] Run the gate. jsdom 31 needs Node `^22.22.2 || ^24.15.0 || >=26`.
+- [ ] Tighten `package.json` floors so the manifest matches the lockfile.
+
+### Phase 2: React 19 (+ `@astrojs/react` 7, `framer-motion` 14)
+
+```bash
+npm i react@^19 react-dom@^19 @astrojs/react@^7 framer-motion@^14
+npm i -D @types/react@^19 @types/react-dom@^19
+```
+
+- [ ] The React surface is small: 16 `.tsx` components, with framer-motion in 4 timeline
+      files. They use only `motion.div/p/button`, `AnimatePresence` and
+      `useReducedMotion`. No `forwardRef`, `defaultProps`, `propTypes` or legacy refs.
+      `React.FC` still works under the 19 types.
+- [ ] Optional, in the same PR: switch `framer-motion` → `motion` (same version line) and
+      change imports to `motion/react`. framer-motion is now the legacy package name.
+- [ ] `@astrojs/react` 7 notes:
+  - It moves to `@vitejs/plugin-react` 6 with Oxc for JSX. The `babel` option is
+    removed, but this site doesn't use it.
+  - `oxc-transform-react` is required **only** if you turn on
+    `react({ compiler: true })`. Leave the React Compiler off in this PR; it's a
+    separate experiment.
+- [ ] **Manually test the interactive timeline.** Check enter and exit animations, the
+      `AnimatePresence` transitions, and reduced-motion behavior (DevTools → Rendering →
+      emulate `prefers-reduced-motion`). Unit tests cover state, not animation. That's
+      three framer-motion majors in one jump.
+- [ ] Watch hydration warnings in the browser console on pages with `client:*` islands.
+      React 19 reports mismatches more strictly.
+- [ ] Close the September open item "Consider React 19".
+
+### Phase 3: Formatter (`prettier-plugin-astro` 1.x)
+
+```bash
+npm i -D prettier@latest prettier-plugin-astro@^1.1.2
+```
+
+- [ ] Add `"astroCompressHTML": true` to `.prettierrc.json`, matching
+      `compressHTML: true` in `astro.config.mjs`. Add a comment in the config or this doc
+      saying the two must stay in sync.
+- [ ] Run `npm run format`. Expect about 23 `.astro` files to change. Commit the reformat
+      **alone**, with no hand edits, so the diff is pure formatting. Consider adding that
+      commit to `.git-blame-ignore-revs`.
+- [ ] Gate: rerun the `innerText` diff on all pages. It was 0 in the trial. Also do a
+      visual spot check of `/about` and `/consulting`, the pages that broke last time.
+- [ ] Close the September open item "Re-test `prettier-plugin-astro` 1.0.x".
+
+### Phase 4: Cleanup
+
+- [ ] **`lighthouse` and `chrome-launcher`** are not referenced by any script, test or
+      config. Only docs and prompts mention them. Remove both, or add an
+      `npm run audit:lighthouse` script that uses them. Lighthouse is the heaviest dev
+      dependency in the tree.
+- [ ] Check whether the `overrides` entry for `@tailwindcss/typography` →
+      `postcss-selector-parser@^6.1.5` is still needed. Remove it, run `npm ls
+    postcss-selector-parser` and `npm audit`, and confirm prose styling still looks
+      right.
+- [ ] `build_output.log` and `.ralph_errors.log` are committed at the repo root. The
+      second is already in `.gitignore`. `git rm --cached` both and ignore
+      `build_output.log`.
+
+### Deferred (separate initiatives, not dependency bumps)
+
+| Item                                         | Why deferred                                                  |
+| -------------------------------------------- | ------------------------------------------------------------- |
+| TypeScript 7 / `ts-content-mapper`           | `astro check` blocks it. Wait for TS 7.1 and a stable mapper  |
+| React Compiler (`react({ compiler: true })`) | Opt-in perf experiment. Needs `oxc-transform-react`           |
+| Sätteri Markdown                             | Already tracked in `docs/markdown/satteri-migration/audit.md` |
+| Tailwind CSS-first `@theme` migration        | Already a September open item                                 |
+
+## Risk summary
+
+| Phase          | Risk       | Main thing that could go wrong                     | Caught by                      |
+| -------------- | ---------- | -------------------------------------------------- | ------------------------------ |
+| 0 Runtime / CI | Low        | Action input or default changes                    | CI run on the PR               |
+| 1 Safe bumps   | Low        | Playwright browser mismatch                        | `test:e2e`                     |
+| 2 React 19     | Medium     | Animation or hydration regressions in the timeline | Manual and visual checks       |
+| 3 Formatter    | Low–medium | Whitespace in prose (the September bug)            | `innerText` diff (0 in trial)  |
+| 4 Cleanup      | Low        | Removing the override changes prose CSS            | Visual check of a writing post |
+
+Rough effort: Phases 0, 1 and 4 take under an hour each. Phase 2 takes about half a day,
+mostly manual timeline testing. Phase 3 takes about an hour, plus the review diff.
