@@ -240,6 +240,6 @@ plain module context, which cannot do that. Fixed by moving `timelineKeys` into
       identically either way (verified in a browser); left alone because it is content
 - [ ] Consider the CSS-first `@theme` migration to retire `tailwind.config.js` and the
       `@config` bridge
-- [ ] Consider React 19
+- [x] Consider React 19 — done in [the December 2026 upgrade](./dependency-upgrade-2026-12-plan.md#phase-2-react-19--done-2026-12-05)
 - [ ] Dark mode is unreachable at runtime — the `dark:` variants are styled throughout
       but nothing ever adds the `.dark` class. Noticed while testing; not addressed here

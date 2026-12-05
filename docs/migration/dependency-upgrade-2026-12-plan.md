@@ -1,6 +1,6 @@
 # Dependency Upgrade Plan — December 2026
 
-**Status:** Phases 0–1 done. Phases 2–4 pending.
+**Status:** Phases 0–2 done. Phases 3–4 pending.
 **Assessed:** 2026-12-03
 **Previous round:** [dependency-upgrade-2026-09.md](./dependency-upgrade-2026-09.md)
 
@@ -234,35 +234,66 @@ See Phase 1 for the cause and fix.
       newer Chromium build. The verification sandbox couldn't download it (blocked
       network), so e2e ran on an already-installed Chromium, build 1243.
 
-### Phase 2: React 19 (+ `@astrojs/react` 7, `framer-motion` 15)
+### Phase 2: React 19 ✅ done 2026-12-05
 
-> **Update 2026-12-05:** framer-motion **15.0.1** has shipped since the assessment.
-> Re-test with 15 (or the `motion` package at 15) rather than 14.
+| Package                             | Before  | After      |
+| ----------------------------------- | ------- | ---------- |
+| `react`, `react-dom`                | 18.3.1  | **19.3.1** |
+| `@types/react`, `@types/react-dom`  | 18.3.x  | 19.3.x     |
+| `@astrojs/react`                    | 6.0.6   | **7.1.9**  |
+| `@vitejs/plugin-react` (transitive) | 5.2.0   | 6.3.1      |
+| `framer-motion`                     | 11.18.2 | **15.0.1** |
 
-```bash
-npm i react@^19 react-dom@^19 @astrojs/react@^7 framer-motion@^14
-npm i -D @types/react@^19 @types/react-dom@^19
-```
-
-- [ ] The React surface is small: 16 `.tsx` components, with framer-motion in 4 timeline
-      files. They use only `motion.div/p/button`, `AnimatePresence` and
-      `useReducedMotion`. No `forwardRef`, `defaultProps`, `propTypes` or legacy refs.
-      `React.FC` still works under the 19 types.
-- [ ] Optional, in the same PR: switch `framer-motion` → `motion` (same version line) and
-      change imports to `motion/react`. framer-motion is now the legacy package name.
-- [ ] `@astrojs/react` 7 notes:
-  - It moves to `@vitejs/plugin-react` 6 with Oxc for JSX. The `babel` option is
-    removed, but this site doesn't use it.
-  - `oxc-transform-react` is required **only** if you turn on
-    `react({ compiler: true })`. Leave the React Compiler off in this PR; it's a
-    separate experiment.
-- [ ] **Manually test the interactive timeline.** Check enter and exit animations, the
-      `AnimatePresence` transitions, and reduced-motion behavior (DevTools → Rendering →
-      emulate `prefers-reduced-motion`). Unit tests cover state, not animation. That's
-      three framer-motion majors in one jump.
-- [ ] Watch hydration warnings in the browser console on pages with `client:*` islands.
-      React 19 reports mismatches more strictly.
-- [ ] Close the September open item "Consider React 19".
+- [x] **No code changes were needed for the upgrade itself.**
+  - The relevant framer-motion breaking changes, 12 → 15:
+    - v12 changed gesture callback arguments. `onHoverStart` and `onHoverEnd` here
+      ignore their arguments.
+    - v13 dropped automatic `@emotion/is-prop-valid` filtering, which nothing here
+      relies on.
+    - v15 renders a mount-time `opacity: 0` as `0.001` and makes exiting
+      `AnimatePresence` children `inert`.
+  - `React.FC` and the timeline types compile unchanged.
+- [x] **Kept the `framer-motion` package name.** I did not rename to `motion`.
+  - Why: the timeline is copied into `autosoft-workspace` (`libs/timeline`), which
+    imports `framer-motion`. Renaming here would make the copies differ by more than
+    their datasets.
+  - When: make the rename at
+    [timeline Stage 3](../timeline/make-generic/overview.md), when the package declares
+    its peer dependencies.
+- [x] **Fixed a hydration bug that already existed: the timeline with reduced motion
+      on.**
+  - Symptom: on both timeline pages, a visitor with `prefers-reduced-motion` triggered
+    React error #418. React 18 logged about 70 of them plus #423 and threw away the
+    server HTML for the whole island.
+  - Cause: framer-motion's `useReducedMotion()` returns `null` during SSR and `true`
+    in the browser, so `InteractiveTimeline`'s pulse rings were in the server HTML but
+    not in the first client render.
+  - Fix: the new `useReducedMotionAfterHydration()` hook in
+    `src/components/timeline/` reports `false` until the island has hydrated, then
+    switches to the visitor's real preference.
+  - Regression test: `InteractiveTimeline.test.tsx` renders server HTML and hydrates it
+    with reduced motion on. It fails without the fix.
+- [x] Verification on Node 26, React 18 build vs React 19 build:
+  - `npm audit` 0, `astro check` 0/0/0, 73 unit tests (3 new), 61 pages, e2e 9/9 (×2).
+  - Rendered `innerText` is identical on all 61 pages.
+  - **Full-page screenshots are pixel-identical** on all 61 pages (reduced motion on,
+    so animation phase doesn't add noise).
+  - Console sweep of all 61 pages: no React errors or hydration warnings on React 19.
+    The only console output is an external embed on the book-review post, which the
+    sandbox blocks, and it appears on both builds.
+  - Timeline interaction checked with motion on and off, on both builds:
+    - Selecting and deselecting a dot.
+    - The detail panel enter and exit animations.
+    - The category filter (20 → 16 dots).
+    - The era filter, which scrolls to the same offset on both builds.
+    - Expanding and collapsing in list view.
+    - 14 animated pulse rings with motion on and 0 with reduced motion, on both
+      builds.
+  - framer-motion 15 runs the pulse as native browser animations instead of rewriting
+    inline `transform` every frame.
+- [x] Left the React Compiler off. `oxc-transform-react` is only needed if you opt in
+      with `react({ compiler: true })`.
+- [x] Closes the September open item "Consider React 19".
 
 ### Phase 3: Formatter (`prettier-plugin-astro` 1.x)
 
