@@ -1,6 +1,6 @@
 # Dependency Upgrade Plan — December 2026
 
-**Status:** Phases 0–3 done. Phase 4 (cleanup) pending.
+**Status:** ✅ All phases done (2026-12-05). TypeScript 7 deferred; see below.
 **Assessed:** 2026-12-03
 **Previous round:** [dependency-upgrade-2026-09.md](./dependency-upgrade-2026-09.md)
 
@@ -21,6 +21,30 @@ is current**. Vite 8.4.1 and Vitest 5.1.2 are current too, and `npm audit` repor
    the Active LTS.
 
 **Hold:** TypeScript 7. `astro check` refuses to run on it (details below).
+
+## Outcome
+
+| Area                     | Before                             | After                                  |
+| ------------------------ | ---------------------------------- | -------------------------------------- |
+| Node (CI, `.nvmrc`)      | 24                                 | **26 LTS** (`engines` still `>=24`)    |
+| GitHub Actions           | checkout v4.2.0, setup-node v4.1.0 | checkout v7.0.1, setup-node v7.2.0     |
+| React                    | 18.3.1                             | **19.3.1**                             |
+| `@astrojs/react`         | 6.0.6                              | **7.1.9**                              |
+| `framer-motion`          | 11.18.2                            | **15.0.1**                             |
+| `prettier-plugin-astro`  | 0.14.1 (held)                      | **1.1.2**                              |
+| jsdom / jest-dom         | 30 / 6.9                           | 31 / 8.0                               |
+| Astro, Vite, Vitest      | 7.4.14, 8.4.1, 5.1.2               | unchanged (already current)            |
+| TypeScript               | 6.0.3                              | 6.0.3 (**7 blocked** by `astro check`) |
+| Installed packages       | 673                                | 516 (mostly the Lighthouse removal)    |
+| Bugs fixed along the way | —                                  | 3 (see Phases 1–2)                     |
+
+The three bugs:
+
+- Reduced-motion hydration failure on both timeline pages.
+- Flaky lazy-image e2e assertion.
+- `webServer` start-up when an AI agent runs e2e.
+
+Curly opening quotes were also corrected on 2 pages by the Markdown pipeline bump.
 
 ## Baseline (before any change)
 
@@ -328,19 +352,29 @@ comment saying to keep the two in sync.
     it renders exactly as before.
 - [x] Closes the September open item "Re-test `prettier-plugin-astro` 1.0.x".
 
-### Phase 4: Cleanup
+### Phase 4: Cleanup ✅ done 2026-12-05
 
-- [ ] **`lighthouse` and `chrome-launcher`** are not referenced by any script, test or
-      config. Only docs and prompts mention them. Remove both, or add an
-      `npm run audit:lighthouse` script that uses them. Lighthouse is the heaviest dev
-      dependency in the tree.
-- [ ] Check whether the `overrides` entry for `@tailwindcss/typography` →
-      `postcss-selector-parser@^6.1.5` is still needed. Remove it, run `npm ls
-postcss-selector-parser` and `npm audit`, and confirm prose styling still looks
-      right.
-- [ ] `build_output.log` and `.ralph_errors.log` are committed at the repo root. The
-      second is already in `.gitignore`. `git rm --cached` both and ignore
-      `build_output.log`.
+- [x] **Removed `lighthouse` and `chrome-launcher`.**
+  - Why: no script, test or config used them. The only mention is the old
+    Gatsby-migration checklist in `prompts/`.
+  - Saving: 46 packages and about 84 MB of `node_modules`.
+  - For an occasional audit, `npx lighthouse <url>` still works without a permanent
+    dev dependency.
+- [x] **Kept the `postcss-selector-parser` override.** It's still required.
+  - Without it, `npm audit` reports a moderate advisory
+    ([GHSA-rj75-hqrm-r3gf](https://github.com/advisories/GHSA-rj75-hqrm-r3gf): CPU
+    exhaustion through quadratic selector parsing, fixed in 6.1.5).
+  - `@tailwindcss/typography` 0.5.20 is still the latest release and still pins
+    exactly 6.0.10. The CI audit gate fails on moderate.
+  - Built CSS is byte-identical with and without the override.
+  - Revisit when typography ships a release that drops the pin.
+- [x] **Untracked `build_output.log` and `.ralph_errors.log`.** Both are generated:
+      `scripts/ralph.sh` overwrites the second on every run. Added `build_output.log`
+      to `.gitignore`. The local copies are kept.
+- [x] Final gate from a clean `npm ci`:
+  - audit 0, `astro check` 0/0/0, 73 tests, 61 pages, e2e 9/9.
+  - The build is byte-identical to Phase 3 except the sitemaps' `<lastmod>`, which
+    `astro.config.mjs` sets to the build time.
 
 ### Deferred (separate initiatives, not dependency bumps)
 
