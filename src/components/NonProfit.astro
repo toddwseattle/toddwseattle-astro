@@ -18,21 +18,17 @@ const sortedNonprofits = nonprofits.sort((a, b) =>
       client:load
     />
     <div class="mt-8">
-      {
-        sortedNonprofits.map(async (nonprofit) => {
-          const { Content } = await render(nonprofit);
-          return (
-            <Timeline
-              title={nonprofit.data.company || "Organization"}
-              subtitle={nonprofit.data.position || "Board Member"}
-              startDate={nonprofit.data.startDate || ""}
-              endDate={nonprofit.data.endDate || "Present"}
-            >
-              <Content />
-            </Timeline>
-          );
-        })
-      }
+      {sortedNonprofits.map(async (nonprofit) => {
+        const { Content } = await render(nonprofit);
+        return <Timeline
+          title={nonprofit.data.company || "Organization"}
+          subtitle={nonprofit.data.position || "Board Member"}
+          startDate={nonprofit.data.startDate || ""}
+          endDate={nonprofit.data.endDate || "Present"}
+        >
+          <Content />
+        </Timeline>;
+      })}
     </div>
   </Container>
 </section>

@@ -20,21 +20,17 @@ const sortedExperiences = experiences.sort((a, b) => {
       client:load
     />
     <div class="mt-8">
-      {
-        sortedExperiences.map(async (experience) => {
-          const { Content } = await render(experience);
-          return (
-            <Timeline
-              title={experience.data.company}
-              subtitle={experience.data.position}
-              startDate={experience.data.startDate}
-              endDate={experience.data.endDate || "Present"}
-            >
-              <Content />
-            </Timeline>
-          );
-        })
-      }
+      {sortedExperiences.map(async (experience) => {
+        const { Content } = await render(experience);
+        return <Timeline
+          title={experience.data.company}
+          subtitle={experience.data.position}
+          startDate={experience.data.startDate}
+          endDate={experience.data.endDate || "Present"}
+        >
+          <Content />
+        </Timeline>;
+      })}
     </div>
   </Container>
 </section>

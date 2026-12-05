@@ -22,19 +22,15 @@ const getIcon = (icon?: string) =>
       client:load
     />
     <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8 mt-8">
-      {
-        sortedActivities.map((activity) => (
-          <div>
-            <InfoBlock
-              icon={getIcon(activity.data.icon)}
-              title={activity.data.title || ""}
-              content={activity.data.description || ""}
-              center={true}
-              client:load
-            />
-          </div>
-        ))
-      }
+      {sortedActivities.map((activity) => <div>
+        <InfoBlock
+          icon={getIcon(activity.data.icon)}
+          title={activity.data.title || ""}
+          content={activity.data.description || ""}
+          center={true}
+          client:load
+        />
+      </div>)}
     </div>
   </Container>
 </section>
