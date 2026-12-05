@@ -1,6 +1,6 @@
 # Dependency Upgrade Plan — December 2026
 
-**Status:** Phases 0–2 done. Phases 3–4 pending.
+**Status:** Phases 0–3 done. Phase 4 (cleanup) pending.
 **Assessed:** 2026-12-03
 **Previous round:** [dependency-upgrade-2026-09.md](./dependency-upgrade-2026-09.md)
 
@@ -295,21 +295,38 @@ See Phase 1 for the cause and fix.
       with `react({ compiler: true })`.
 - [x] Closes the September open item "Consider React 19".
 
-### Phase 3: Formatter (`prettier-plugin-astro` 1.x)
+### Phase 3: Formatter ✅ done 2026-12-05
 
-```bash
-npm i -D prettier@latest prettier-plugin-astro@^1.1.2
-```
+`prettier-plugin-astro` 0.14.1 → **1.1.2**, with `astroCompressHTML: true` in
+`.prettierrc.json`. That matches `compressHTML: true`, and `astro.config.mjs` now has a
+comment saying to keep the two in sync.
 
-- [ ] Add `"astroCompressHTML": true` to `.prettierrc.json`, matching
-      `compressHTML: true` in `astro.config.mjs`. Add a comment in the config or this doc
-      saying the two must stay in sync.
-- [ ] Run `npm run format`. Expect about 23 `.astro` files to change. Commit the reformat
-      **alone**, with no hand edits, so the diff is pure formatting. Consider adding that
-      commit to `.git-blame-ignore-revs`.
-- [ ] Gate: rerun the `innerText` diff on all pages. It was 0 in the trial. Also do a
-      visual spot check of `/about` and `/consulting`, the pages that broke last time.
-- [ ] Close the September open item "Re-test `prettier-plugin-astro` 1.0.x".
+- [x] Formatted with `prettier --write "**/*.astro"`, **not** `npm run format`.
+  - Why: the full script also formats Markdown content, which would mix unrelated
+    changes into the diff. The September doc notes it isn't idempotent on one course
+    file.
+  - Baseline: every `.astro` file passed `prettier --check` on 0.14.1, so every change
+    in the reformat comes from the plugin upgrade.
+- [x] The result is **idempotent**: a second pass changes nothing.
+- [x] Split into separate commits:
+  - the dependency and config change;
+  - a pure, mechanical reformat of 23 `.astro` files (+535 / −602 lines);
+  - `.git-blame-ignore-revs` listing the reformat. Merge the PR with a merge commit,
+    not a squash, so the hash still matches on `main`.
+- [x] Verification against the Phase 2 build:
+  - Routes and files are identical.
+  - Rendered `innerText` is identical on all 61 pages.
+  - Full-page screenshots are pixel-identical on all 61 pages.
+  - No new console output.
+- [x] Only **3 built HTML files changed at the byte level**: `/`, `/about` and
+      `/consulting`, the same pages that broke in September. Every change is prose
+      re-wrapping, where a line break moves between two words and renders as the same
+      single space.
+  - The September failure cases are now correct: `Envorso</a>, where` keeps the
+    comma attached, and `through⏎<a>` collapses to `through <a>`.
+  - The one break that now follows `</a>` comes before a word (`</a>⏎in Ghana`), so
+    it renders exactly as before.
+- [x] Closes the September open item "Re-test `prettier-plugin-astro` 1.0.x".
 
 ### Phase 4: Cleanup
 

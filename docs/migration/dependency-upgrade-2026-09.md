@@ -227,8 +227,8 @@ plain module context, which cannot do that. Fixed by moving `timelineKeys` into
 
 ## Open items
 
-- [ ] Re-test `prettier-plugin-astro` 1.0.x when upstream fixes the inline-whitespace
-      bug; the matrix above is the test
+- [x] Re-test `prettier-plugin-astro` 1.0.x — fixed in 1.1.2 with `astroCompressHTML: true`; see
+      [the December 2026 upgrade](./dependency-upgrade-2026-12-plan.md#phase-3-formatter--done-2026-12-05)
 - [ ] Take the Sätteri default — see
       [`docs/markdown/satteri-migration/audit.md`](../markdown/satteri-migration/audit.md)
 - [ ] Retire `src/data/timelines/shared.ts`; its own comment says to remove it once
