@@ -13,6 +13,9 @@ export default defineConfig({
   // them ("through<a>Envorso</a>" rendering as "throughEnvorso") and stripped
   // indentation inside the <textarea data-template> the slides layout feeds to
   // reveal.js. `true` is Astro 5's HTML-aware compression.
+  // Keep in sync with `astroCompressHTML` in .prettierrc.json: prettier-plugin-astro
+  // 1.x formats whitespace to suit this mode, and a mismatch can let the formatter
+  // put a newline (rendered as a space) between a link and following punctuation.
   compressHTML: true,
   integrations: [
     react(),
