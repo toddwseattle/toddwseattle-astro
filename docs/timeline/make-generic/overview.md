@@ -210,6 +210,15 @@ analytics seam (the second site uses a `dataLayer` helper, not gtag), framer-mot
 on React 19, Vitest 4-authored suites under Vitest 3, and the Tailwind v3→v4
 crossing.
 
+**Port this back to `autosoft-workspace`** (found 2026-12-05 during the React 19
+upgrade). `InteractiveTimeline` failed hydration for visitors with
+`prefers-reduced-motion`. The pulse rings were rendered on the server, where
+`useReducedMotion()` returns `null`, but not in the first client render, where it
+returns `true`. React threw away the server HTML for the whole island. The fix is the
+`useReducedMotionAfterHydration()` hook, together with the hydration test in
+`InteractiveTimeline.test.tsx`. Both live in the component directory and import only
+`react` and `framer-motion`. The `libs/timeline` copy almost certainly has the same bug.
+
 Still open, tracked there: `InteractiveTimeline` positions dots purely by
 `sortYear`, so same-year events overlap and can block each other's clicks. The
 automotive dataset has three events in 2015 and surfaced it; this repo's datasets
