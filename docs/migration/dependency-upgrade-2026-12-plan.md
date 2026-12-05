@@ -1,6 +1,6 @@
 # Dependency Upgrade Plan — December 2026
 
-**Status:** Plan only. Nothing upgraded yet.
+**Status:** Phase 0 done. Phases 1–4 pending.
 **Assessed:** 2026-12-03
 **Previous round:** [dependency-upgrade-2026-09.md](./dependency-upgrade-2026-09.md)
 
@@ -144,19 +144,42 @@ same gate:
   [September verification method](./dependency-upgrade-2026-09.md#verification-method).
   Phases 2 and 3 also need the visual sweep.
 
-### Phase 0: Runtime and CI (small, do first)
+### Phase 0: Runtime and CI ✅ done 2026-12-05
 
-- [ ] Bump `actions/checkout` and `actions/setup-node` to their current majors in all
-      three workflows (`ci.yml`, `deploy-staging.yml`, `deploy-prod.yml`). The newer
-      majors run on the Node 24 Actions runtime. Read their release notes for
-      `persist-credentials` and cache-default changes.
-- [ ] Move to **Node 26 LTS**: `.nvmrc`, `.node-version`, `node-version:` in the three
-      workflows, and `engines.node` → `">=24"` (keep 24 allowed) or `">=26"`. Optional but
-      cheap: Node 24 stays supported until its Maintenance LTS ends in April 2028.
-      Node 26 ships npm 11.x.
-- [ ] Optional: npm 12. It needs Node `^22.22.2 || ^24.15.0 || >=26`. Only adopt it if you
-      also pin it, with a `packageManager` field or a step in CI, so lockfiles don't churn
-      between machines.
+- [x] `actions/checkout` v4.2.0 → **v7.0.1** and `actions/setup-node` v4.1.0 → **v7.2.0**
+      in all three workflows. Both run on the Node 24 Actions runtime.
+  - checkout v7 blocks checking out **fork** PRs under `pull_request_target` and
+    `workflow_run`. `deploy-staging.yml` uses `workflow_run`, but it only runs for
+    same-repo pushes to `main` (`workflow_run.event == 'push'`), so it isn't affected.
+  - Added `persist-credentials: false` to every checkout. No job pushes to git, so the
+    token no longer stays in `.git/config` for later steps (`npm ci` runs package
+    scripts).
+  - setup-node 5+ turns on npm caching automatically when `package.json` has a
+    `packageManager` field. This repo has none, and the explicit `cache: npm` stays.
+- [x] `FirebaseExtended/action-hosting-deploy` floating `@v0` → pinned **`@v0.11.0`**,
+      the release that moved its runtime to Node 24.
+- [x] Node 24 → **26 LTS** in `.nvmrc`, `.node-version` and `node-version:` in the three
+      workflows. `engines.node` stays `">=24"`, so machines on Node 24 still work.
+- [x] Verified on Node 26.14.0 / npm 11.21.3:
+  - `npm ci` and `npm audit` (0 vulnerabilities)
+  - `astro check` (0/0/0)
+  - 70 unit tests
+  - build (61 pages)
+  - 9 e2e tests
+
+  The lockfile did not change.
+
+- [ ] Optional, not done: npm 12. It needs Node `^22.22.2 || ^24.15.0 || >=26`. Only
+      adopt it if you also pin it, with a `packageManager` field or a step in CI, so
+      lockfiles don't churn between machines.
+
+**Found during verification (pre-existing, not caused by Phase 0):** Astro 7's
+`astro dev` hands the server off to a background process and exits. Playwright's
+`webServer` reads that exit as a failure, so the first `npm run test:e2e` with no dev
+server running fails with "Process from config.webServer exited early". A second run
+passes because `reuseExistingServer` picks up the background server. CI doesn't run e2e
+today, but fix this before it does, likely by pointing `webServer` at
+`astro preview` after a build. Do it in Phase 1.
 
 ### Phase 1: Safe bumps (no code changes expected)
 
@@ -222,7 +245,7 @@ npm i -D prettier@latest prettier-plugin-astro@^1.1.2
       dependency in the tree.
 - [ ] Check whether the `overrides` entry for `@tailwindcss/typography` →
       `postcss-selector-parser@^6.1.5` is still needed. Remove it, run `npm ls
-    postcss-selector-parser` and `npm audit`, and confirm prose styling still looks
+  postcss-selector-parser` and `npm audit`, and confirm prose styling still looks
       right.
 - [ ] `build_output.log` and `.ralph_errors.log` are committed at the repo root. The
       second is already in `.gitignore`. `git rm --cached` both and ignore
