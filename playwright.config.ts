@@ -18,7 +18,10 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: "npm run dev",
+    // --ignore-lock keeps `astro dev` in the foreground. Astro 7 otherwise
+    // detaches it into a background server when it detects an AI coding agent,
+    // and Playwright reads that exit as "webServer exited early".
+    command: "npm run dev -- --ignore-lock",
     url: "http://localhost:4321",
     reuseExistingServer: !process.env.CI,
     timeout: 120000,

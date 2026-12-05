@@ -1,6 +1,6 @@
 # Dependency Upgrade Plan — December 2026
 
-**Status:** Phase 0 done. Phases 1–4 pending.
+**Status:** Phases 0–1 done. Phases 2–4 pending.
 **Assessed:** 2026-12-03
 **Previous round:** [dependency-upgrade-2026-09.md](./dependency-upgrade-2026-09.md)
 
@@ -173,28 +173,71 @@ same gate:
       adopt it if you also pin it, with a `packageManager` field or a step in CI, so
       lockfiles don't churn between machines.
 
-**Found during verification (pre-existing, not caused by Phase 0):** Astro 7's
-`astro dev` hands the server off to a background process and exits. Playwright's
-`webServer` reads that exit as a failure, so the first `npm run test:e2e` with no dev
-server running fails with "Process from config.webServer exited early". A second run
-passes because `reuseExistingServer` picks up the background server. CI doesn't run e2e
-today, but fix this before it does, likely by pointing `webServer` at
-`astro preview` after a build. Do it in Phase 1.
+**Found during verification:** the first `npm run test:e2e` failed with "Process from
+config.webServer exited early". This only happens when an AI coding agent runs the tests.
+See Phase 1 for the cause and fix.
 
-### Phase 1: Safe bumps (no code changes expected)
+### Phase 1: Safe bumps ✅ done 2026-12-05
 
-```bash
-npm i astro@^7.4.14 @astrojs/markdown-remark@latest @astrojs/rss@latest \
-      @astrojs/sitemap@latest tailwindcss@latest @tailwindcss/vite@latest
-npm i -D @astrojs/check@latest @playwright/test@latest jsdom@^31 \
-      @types/node@^26 baseline-browser-mapping@latest vitest@^5.1.2
-npx playwright install chromium
-```
+| Package                            | Before  | After                                      |
+| ---------------------------------- | ------- | ------------------------------------------ |
+| `astro` (manifest floor)           | ^7.3.3  | ^7.4.14                                    |
+| `@astrojs/markdown-remark`         | 7.3.1   | 7.3.10                                     |
+| `@astrojs/rss`                     | 4.0.19  | 4.0.20                                     |
+| `@astrojs/sitemap`                 | 3.7.4   | 3.7.7                                      |
+| `tailwindcss`, `@tailwindcss/vite` | 4.3.3   | 4.3.5                                      |
+| `@astrojs/check`                   | 0.9.10  | 0.9.12                                     |
+| `@playwright/test`                 | 1.63.0  | 1.65.2                                     |
+| `jsdom`                            | 30.1.1  | 31.0.1                                     |
+| `@testing-library/jest-dom`        | 6.9.1   | **8.0.0** (new major since the assessment) |
+| `@testing-library/user-event`      | 14.6.1  | 14.6.14                                    |
+| `@types/node`                      | 26.6.2  | 26.6.11                                    |
+| `baseline-browser-mapping`         | 2.11.25 | 2.11.42                                    |
+| `lighthouse`                       | 13.5.0  | 13.7.0                                     |
+| `prettier`                         | 3.9.8   | 3.10.2                                     |
+| `vitest` (manifest floor)          | ^5.0.1  | ^5.1.2                                     |
 
-- [ ] Run the gate. jsdom 31 needs Node `^22.22.2 || ^24.15.0 || >=26`.
-- [ ] Tighten `package.json` floors so the manifest matches the lockfile.
+- [x] **jest-dom 8** (released 2026-11-19) peers on `vitest >=5 <6` and still exports
+      `@testing-library/jest-dom/vitest`, which `test/setup.ts` imports. No changes were
+      needed.
+- [x] **Rendered-text diff** against the pre-upgrade build, all 61 pages:
+  - Routes are identical.
+  - 2 pages differ, in 4 lines. Each one is a **fix**: a quote that opens a line or
+    table cell used to render as a closing curly quote (”Cannot find module”) and now
+    renders correctly (“Cannot find module”). The change comes from the Markdown
+    pipeline bump.
+  - Affected pages: `/course-materials/template-react-typescript-project/` and
+    `/writing/2025-27-05-vitetest-with-copilot/`.
+- [x] Gate on Node 26:
+  - `npm ci` and `npm audit` (0 vulnerabilities)
+  - `astro check` (0/0/0)
+  - 70 unit tests
+  - build (61 pages)
+  - 9/9 e2e, three times in a row, each on a fresh dev server
+- [x] **e2e fix 1: `webServer` exited early.**
+  - Cause: since Astro 7, `astro dev` moves itself to a background process when it
+    detects an AI coding agent (`isRunByAgent()`, which reads agent environment
+    variables). Playwright sees the original process exit and reports a failure.
+  - Not affected: humans and CI. Without those variables the server stays in the
+    foreground.
+  - Fix: `playwright.config.ts` now runs `npm run dev -- --ignore-lock`, which keeps
+    the server in the foreground in every environment.
+- [x] **e2e fix 2: flaky lazy-image check.**
+  - The problem: `e2e/writing-images.spec.ts` read `naturalWidth` once on
+    `loading="lazy"` card images without scrolling to them. Chrome only loads lazy
+    images near the viewport, so whether the 15th card's image had loaded (with the
+    Dec 3 Lean Educator post added) depended on timing. It failed the same way on
+    Playwright 1.63, so the version bump wasn't the cause.
+  - The fix: the test now scrolls each image into view and waits for
+    `naturalWidth > 0`. The assertion is unchanged.
+- [x] **Run `npx playwright install chromium` after pulling.** Playwright 1.65 uses a
+      newer Chromium build. The verification sandbox couldn't download it (blocked
+      network), so e2e ran on an already-installed Chromium, build 1243.
 
-### Phase 2: React 19 (+ `@astrojs/react` 7, `framer-motion` 14)
+### Phase 2: React 19 (+ `@astrojs/react` 7, `framer-motion` 15)
+
+> **Update 2026-12-05:** framer-motion **15.0.1** has shipped since the assessment.
+> Re-test with 15 (or the `motion` package at 15) rather than 14.
 
 ```bash
 npm i react@^19 react-dom@^19 @astrojs/react@^7 framer-motion@^14
@@ -245,7 +288,7 @@ npm i -D prettier@latest prettier-plugin-astro@^1.1.2
       dependency in the tree.
 - [ ] Check whether the `overrides` entry for `@tailwindcss/typography` →
       `postcss-selector-parser@^6.1.5` is still needed. Remove it, run `npm ls
-  postcss-selector-parser` and `npm audit`, and confirm prose styling still looks
+postcss-selector-parser` and `npm audit`, and confirm prose styling still looks
       right.
 - [ ] `build_output.log` and `.ralph_errors.log` are committed at the repo root. The
       second is already in `.gitignore`. `git rm --cached` both and ignore
