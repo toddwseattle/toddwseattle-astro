@@ -76,21 +76,19 @@ const tagLinks = Array.from(
 >
   <Header client:load />
   <article class="py-16">
-    {
-      cover && (
-        <div class="w-full md:w-1/2 mx-auto mb-10 overflow-hidden rounded-lg bg-paper-200 dark:bg-graphite-700 aspect-video">
-          <Image
-            src={cover}
-            alt={title}
-            width={1200}
-            height={675}
-            loading="eager"
-            decoding="async"
-            class="w-full h-full object-cover"
-          />
-        </div>
-      )
-    }
+    {cover && <div
+      class="w-full md:w-1/2 mx-auto mb-10 overflow-hidden rounded-lg bg-paper-200 dark:bg-graphite-700 aspect-video"
+    >
+      <Image
+        src={cover}
+        alt={title}
+        width={1200}
+        height={675}
+        loading="eager"
+        decoding="async"
+        class="w-full h-full object-cover"
+      />
+    </div>}
 
     <Container>
       <div class="max-w-3xl mx-auto">
@@ -121,20 +119,14 @@ const tagLinks = Array.from(
             {description}
           </p>
 
-          {
-            tagLinks.length > 0 && (
-              <div class="mt-6 flex flex-wrap gap-2">
-                {tagLinks.map((tag) => (
-                  <a
-                    href={`/writing/tag/${slugify(tag)}/`}
-                    class="inline-flex items-center px-3 py-1 rounded-full font-sans text-sm font-medium bg-paper-200 text-ink-800 dark:bg-graphite-600 dark:text-paper-100 hover:bg-graphite-400/20 dark:hover:bg-ink-600 transition-colors"
-                  >
-                    {displayLabel(tag)}
-                  </a>
-                ))}
-              </div>
-            )
-          }
+          {tagLinks.length > 0 && <div class="mt-6 flex flex-wrap gap-2">
+            {tagLinks.map((tag) => <a
+              href={`/writing/tag/${slugify(tag)}/`}
+              class="inline-flex items-center px-3 py-1 rounded-full font-sans text-sm font-medium bg-paper-200 text-ink-800 dark:bg-graphite-600 dark:text-paper-100 hover:bg-graphite-400/20 dark:hover:bg-ink-600 transition-colors"
+            >
+              {displayLabel(tag)}
+            </a>)}
+          </div>}
         </header>
 
         <div class="prose prose-lg max-w-none">

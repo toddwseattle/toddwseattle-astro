@@ -1,7 +1,8 @@
 import { useState, useMemo, useCallback, useEffect, useRef } from "react";
-import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import type { TimelineConfig, TimelineCategory, TimelineEra } from "./types";
 import { filterEvents, resolveCategoryMeta } from "./helpers";
+import { useReducedMotionAfterHydration } from "./useReducedMotionAfterHydration";
 import "./timeline.css";
 
 // ──────────────────────────────────────────────────────────────────────────────
@@ -61,7 +62,7 @@ export default function InteractiveTimeline({
 }: InteractiveTimelineProps) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
-  const shouldReduceMotion = useReducedMotion();
+  const shouldReduceMotion = useReducedMotionAfterHydration();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
   // Uncontrolled fallback for category when no controlled prop is provided

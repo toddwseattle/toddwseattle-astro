@@ -227,8 +227,8 @@ plain module context, which cannot do that. Fixed by moving `timelineKeys` into
 
 ## Open items
 
-- [ ] Re-test `prettier-plugin-astro` 1.0.x when upstream fixes the inline-whitespace
-      bug; the matrix above is the test
+- [x] Re-test `prettier-plugin-astro` 1.0.x — fixed in 1.1.2 with `astroCompressHTML: true`; see
+      [the December 2026 upgrade](./dependency-upgrade-2026-12-plan.md#phase-3-formatter--done-2026-12-05)
 - [ ] Take the Sätteri default — see
       [`docs/markdown/satteri-migration/audit.md`](../markdown/satteri-migration/audit.md)
 - [ ] Retire `src/data/timelines/shared.ts`; its own comment says to remove it once
@@ -240,6 +240,6 @@ plain module context, which cannot do that. Fixed by moving `timelineKeys` into
       identically either way (verified in a browser); left alone because it is content
 - [ ] Consider the CSS-first `@theme` migration to retire `tailwind.config.js` and the
       `@config` bridge
-- [ ] Consider React 19
+- [x] Consider React 19 — done in [the December 2026 upgrade](./dependency-upgrade-2026-12-plan.md#phase-2-react-19--done-2026-12-05)
 - [ ] Dark mode is unreachable at runtime — the `dark:` variants are styled throughout
       but nothing ever adds the `.dark` class. Noticed while testing; not addressed here

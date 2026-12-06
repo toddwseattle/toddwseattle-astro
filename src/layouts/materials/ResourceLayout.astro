@@ -22,53 +22,55 @@ const resources = (entry.data as any).resources || [];
         <h2 class="text-2xl font-bold text-ink-800 dark:text-paper-100 mb-4">
           Resources
         </h2>
-        {
-          resources.length === 0 ? (
-            <p class="text-ink-600 dark:text-paper-200">
-              No resources listed yet.
-            </p>
-          ) : (
-            <div class="overflow-x-auto rounded-lg border border-graphite-600/20 dark:border-graphite-600">
-              <table class="min-w-full divide-y divide-graphite-600/20 dark:divide-graphite-600">
-                <thead class="bg-paper-200 dark:bg-graphite-700">
-                  <tr>
-                    <th
-                      scope="col"
-                      class="px-6 py-3 text-left font-sans text-xs font-medium text-ink-600 dark:text-paper-200 uppercase tracking-wider"
+        {resources.length === 0 ? (
+          <p class="text-ink-600 dark:text-paper-200">
+            No resources listed yet.
+          </p>
+        ) : (
+          <div
+            class="overflow-x-auto rounded-lg border border-graphite-600/20 dark:border-graphite-600"
+          >
+            <table
+              class="min-w-full divide-y divide-graphite-600/20 dark:divide-graphite-600"
+            >
+              <thead class="bg-paper-200 dark:bg-graphite-700">
+                <tr>
+                  <th
+                    scope="col"
+                    class="px-6 py-3 text-left font-sans text-xs font-medium text-ink-600 dark:text-paper-200 uppercase tracking-wider"
+                  >
+                    Resource
+                  </th>
+                  <th
+                    scope="col"
+                    class="px-6 py-3 text-left font-sans text-xs font-medium text-ink-600 dark:text-paper-200 uppercase tracking-wider"
+                  >
+                    Description
+                  </th>
+                </tr>
+              </thead>
+              <tbody
+                class="bg-paper-50 dark:bg-surface-dark divide-y divide-graphite-600/20 dark:divide-graphite-600"
+              >
+                {resources.map((r: any) => <tr>
+                  <td class="px-6 py-4">
+                    <a
+                      href={r.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="text-ink-800 underline decoration-accent-teal dark:text-paper-100 hover:decoration-ink-800 dark:hover:decoration-paper-100 font-medium"
                     >
-                      Resource
-                    </th>
-                    <th
-                      scope="col"
-                      class="px-6 py-3 text-left font-sans text-xs font-medium text-ink-600 dark:text-paper-200 uppercase tracking-wider"
-                    >
-                      Description
-                    </th>
-                  </tr>
-                </thead>
-                <tbody class="bg-paper-50 dark:bg-surface-dark divide-y divide-graphite-600/20 dark:divide-graphite-600">
-                  {resources.map((r: any) => (
-                    <tr>
-                      <td class="px-6 py-4">
-                        <a
-                          href={r.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          class="text-ink-800 underline decoration-accent-teal dark:text-paper-100 hover:decoration-ink-800 dark:hover:decoration-paper-100 font-medium"
-                        >
-                          {r.title} →
-                        </a>
-                      </td>
-                      <td class="px-6 py-4 text-ink-600 dark:text-paper-200">
-                        {r.description || ""}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )
-        }
+                      {r.title} →
+                    </a>
+                  </td>
+                  <td class="px-6 py-4 text-ink-600 dark:text-paper-200">
+                    {r.description || ""}
+                  </td>
+                </tr>)}
+              </tbody>
+            </table>
+          </div>
+        )}
       </section>
     </div>
   </Container>

@@ -104,21 +104,19 @@ const fullImageURL = new URL(image, Astro.site ?? siteConfig.siteUrl).href;
         ],
       }}
     />
-    {
-      article && (
-        <StructuredData
-          type="Article"
-          data={{
-            headline: title,
-            image: fullImageURL,
-            description: description,
-            datePublished: publishedTime,
-            dateModified: modifiedTime,
-            keywords: tags.length > 0 ? tags.join(", ") : undefined,
-          }}
-        />
-      )
-    }
+    {article && (
+      <StructuredData
+        type="Article"
+        data={{
+          headline: title,
+          image: fullImageURL,
+          description: description,
+          datePublished: publishedTime,
+          dateModified: modifiedTime,
+          keywords: tags.length > 0 ? tags.join(", ") : undefined,
+        }}
+      />
+    )}
     <GoogleAnalytics />
   </head>
   <body

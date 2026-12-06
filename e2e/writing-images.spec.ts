@@ -1,4 +1,12 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Locator } from "@playwright/test";
+
+/** Lazy images only load near the viewport: scroll to it, then wait for the decode. */
+async function expectImageLoaded(img: Locator) {
+  await img.scrollIntoViewIfNeeded();
+  await expect
+    .poll(() => img.evaluate((el: HTMLImageElement) => el.naturalWidth))
+    .toBeGreaterThan(0);
+}
 
 test.describe("Writing page images", () => {
   test("blog cards display images correctly", async ({ page }) => {
@@ -21,11 +29,10 @@ test.describe("Writing page images", () => {
       // Verify image is visible
       await expect(img).toBeVisible();
 
-      // Verify image has loaded (naturalWidth > 0 means image loaded)
-      const naturalWidth = await img.evaluate(
-        (el: HTMLImageElement) => el.naturalWidth,
-      );
-      expect(naturalWidth).toBeGreaterThan(0);
+      // Verify image has loaded (naturalWidth > 0 means image loaded).
+      // Card images are loading="lazy", so scroll each into view first and
+      // wait for the load instead of reading naturalWidth once.
+      await expectImageLoaded(img);
 
       // Verify image has a src attribute
       const src = await img.getAttribute("src");
@@ -83,10 +90,7 @@ test.describe("Writing page images", () => {
         const img = filteredImages.nth(i);
         await expect(img).toBeVisible();
 
-        const naturalWidth = await img.evaluate(
-          (el: HTMLImageElement) => el.naturalWidth,
-        );
-        expect(naturalWidth).toBeGreaterThan(0);
+        await expectImageLoaded(img);
       }
     }
   });
