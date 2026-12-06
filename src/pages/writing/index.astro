@@ -1,7 +1,7 @@
 ---
 import { getCollection } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import Header from "../../components/Header";
+import Header from "../../components/Header.astro";
 import Footer from "../../components/Footer";
 import TitleSection from "../../components/ui/TitleSection";
 import WritingList from "../../components/blog/WritingList.astro";
@@ -20,10 +20,9 @@ const description =
 ---
 
 <BaseLayout title={title} description={description}>
-  <Header client:load />
+  <Header />
   <main class="py-16">
     <TitleSection
-      client:load
       title="Writing"
       subtitle="Thoughts on innovation, software, teaching, cycling, and music"
       center
@@ -32,5 +31,5 @@ const description =
       <WritingList posts={publishedPosts} />
     </div>
   </main>
-  <Footer client:load />
+  <Footer />
 </BaseLayout>

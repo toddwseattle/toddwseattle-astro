@@ -8,7 +8,7 @@ interface Props {
 }
 
 const { entry, rendered } = Astro.props as Props;
-const date = (entry.data as any).date as string;
+const { date } = entry.data;
 ---
 
 <article class="py-16">

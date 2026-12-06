@@ -2,7 +2,7 @@
 import { getCollection, render } from "astro:content";
 import type { CollectionEntry } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import Header from "../../components/Header";
+import Header from "../../components/Header.astro";
 import Footer from "../../components/Footer";
 import Container from "../../components/ui/Container";
 import TitleSection from "../../components/ui/TitleSection";
@@ -33,18 +33,14 @@ const {
 } = course.data;
 const { Content } = await render(course);
 
-// Extract src from ImageMetadata object or use string directly
-const coverSrc =
-  cover && typeof cover === "object" && "src" in cover
-    ? (cover as any).src
-    : cover;
+const coverSrc = cover?.src;
 ---
 
 <BaseLayout title={title} description={description} image={coverSrc}>
-  <Header client:load />
+  <Header />
 
   <Container>
-    <TitleSection title={title} subtitle={description} client:load />
+    <TitleSection title={title} subtitle={description} />
   </Container>
 
   <Container>
@@ -142,5 +138,5 @@ const coverSrc =
     </div>
   </Container>
 
-  <Footer client:load />
+  <Footer />
 </BaseLayout>

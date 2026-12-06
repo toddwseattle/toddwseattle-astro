@@ -1,8 +1,9 @@
 ---
 import { getCollection, render } from "astro:content";
+import { Image } from "astro:assets";
 import type { CollectionEntry } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import Header from "../../components/Header";
+import Header from "../../components/Header.astro";
 import Footer from "../../components/Footer";
 import Container from "../../components/ui/Container";
 import TutorialLayout from "../../layouts/TutorialLayout.astro";
@@ -27,15 +28,11 @@ interface Props {
 }
 
 const { entry } = Astro.props as Props;
-const { title, description, cover, type, timelineKey } = entry.data as any;
+const { title, description, cover, type, timelineKey } = entry.data;
 const rendered = await render(entry);
 const isSlides = type === "slides";
 
-// Extract src from ImageMetadata object or use string directly
-const coverSrc =
-  cover && typeof cover === "object" && "src" in cover
-    ? (cover as any).src
-    : cover;
+const coverSrc = cover?.src;
 ---
 
 <BaseLayout
@@ -44,7 +41,7 @@ const coverSrc =
   image={coverSrc}
   article={false}
 >
-  {!isSlides && <Header client:load />}
+  {!isSlides && <Header />}
   {timelineKey ? (
     <TimelineLayout entry={entry} rendered={rendered} />
   ) : type === "slides" ? (
@@ -61,12 +58,14 @@ const coverSrc =
     <PostLayout entry={entry} rendered={rendered} />
   ) : (
     <article class="py-16">
-      {coverSrc && <div
+      {cover && <div
         class="w-full mb-10 overflow-hidden rounded-lg bg-paper-200 dark:bg-graphite-700 aspect-video"
       >
-        <img
-          src={coverSrc}
+        <Image
+          src={cover}
           alt={title}
+          width={1200}
+          height={675}
           loading="eager"
           decoding="async"
           class="w-full h-full object-cover"
@@ -109,5 +108,5 @@ const coverSrc =
       </Container>
     </article>
   )}
-  {!isSlides && <Footer client:load />}
+  {!isSlides && <Footer />}
 </BaseLayout>

@@ -1,6 +1,6 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import Header from "../../components/Header";
+import Header from "../../components/Header.astro";
 import Footer from "../../components/Footer";
 import Container from "../../components/ui/Container";
 import TitleSection from "../../components/ui/TitleSection";
@@ -11,11 +11,10 @@ const description =
 ---
 
 <BaseLayout title={title} description={description}>
-  <Header client:load />
+  <Header />
   <main class="py-16">
     <Container>
       <TitleSection
-        client:load
         title="AutoSoftToday"
         subtitle="Exploring the intersection of automotive technology and software"
         center
@@ -56,5 +55,5 @@ const description =
       </div>
     </Container>
   </main>
-  <Footer client:load />
+  <Footer />
 </BaseLayout>

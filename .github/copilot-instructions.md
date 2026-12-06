@@ -39,17 +39,23 @@ const posts = await getCollection(‘blog’)
 
 ### Islands Architecture
 
-**Always specify client:\* directives for React components:**
+**Add a `client:*` directive only when the component needs JavaScript in the browser** (state, effects, or event handlers). A React component used without a directive is rendered to static HTML at build time and ships no JavaScript. That is the right choice for presentational components such as `Footer`, `Container` or `TitleSection`.
+
+Before adding a directive, check the component:
+
+- No `useState` / `useEffect` / event handlers → **no directive**. Better still, write it as `.astro`.
+- Simple toggle or show/hide (menus, disclosure) → `.astro` with a `<script>` tag, or native `<details>`, not React.
+- Real client state → React with the **least eager** directive that works:
 
 ```astro
-<!— Interactive immediately —>
-<Counter client:load />
-
-<!— Load when visible —>
+<!— Below the fold, or not needed until scrolled to (default choice) —>
 <Gallery client:visible />
 
-<!— Load when idle —>
+<!— Needed soon, but not for first paint —>
 <Analytics client:idle />
+
+<!— Must be interactive on first paint (rare) —>
+<Counter client:load />
 
 <!— Client-only rendering —>
 <BrowserOnlyComponent client:only=“react” />
@@ -485,7 +491,7 @@ const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
 
 1. **Astro-First** - Prefer .astro over React unless interactivity required
 1. **Zero-JS Default** - Ship no JavaScript unless necessary
-1. **Islands Architecture** - Always use client:\* directives for framework components
+1. **Islands Architecture** - Add `client:*` only for components with state, effects or handlers; prefer `client:visible` / `client:idle` over `client:load`
 1. **Vitest, not Jest** - Always use `vi` not `jest`
 1. **Incremental tests** - Build one test at a time
 1. **Tailwind only** - Use design tokens, no inline styles or CSS modules

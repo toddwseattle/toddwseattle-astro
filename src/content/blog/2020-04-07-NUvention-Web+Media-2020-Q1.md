@@ -15,13 +15,13 @@ undergrads and grads from across the University come together to learn how to bu
 This post is a recap of the first quarter in 2020.
 
 With the COVID-19 Pandemic, the course has moved to online
-for the second quarter, that portion will be described in a [second post](../2020-04-10-NUvention-Web-Spring-2020). This year we made many changes including adopting [Testing Business Ideas](https://www.strategyzer.com/books/testing-business-ideas-david-j-bland), introducing a new way of grading, and a new exercise for team's to determine their starting point.
+for the second quarter, that portion will be described in a [second post](/writing/2020-04-10-nuventon-web-spring-2020/). This year we made many changes including adopting [Testing Business Ideas](https://www.strategyzer.com/books/testing-business-ideas-david-j-bland), introducing a new way of grading, and a new exercise for team's to determine their starting point.
 
 #### Curriculum
 
 As usual, we continue to evolve the class based on feedback and a summer post-mortem. A change made last year, using the
 Value Proposition Canvas, is one we are doubling down on. We have added a new book, Testing Business Ideas by David Bland
-and Alex Osterwalder. It is a fantastic resource for using the Value Proposition Canvas and Business Model Canvas. I wrote a [review of Testing Business Ideas](../2020-01-06-Book-Review-Testing-Business-Ideas/) earlier this year.
+and Alex Osterwalder. It is a fantastic resource for using the Value Proposition Canvas and Business Model Canvas. I wrote a [review of Testing Business Ideas](/writing/2020-01-06-book-review-testing-business-ideas/) earlier this year.
 It includes techniques like interviews; but also experiments like Ad tests and landing pages that we had independently
 incorporated into the curriculum in past years. This a significant and positive movement forward from the base lean launchpad curriculum; and we have found so far much better research results from students by using the testing business ideas methodology vs. simply have them focus maniacally on getting out of the building.
 
@@ -35,7 +35,7 @@ We have significantly changed assessment and our approach to coaching teams in t
 We deeply integrate the Value Proposition canvas, and students exit the first quarter with a hypothesis business model canvas, a first cut MVP, and a coherent pitch of the concept.
 ![Value Prop Canvas to BMC](./2020-04-07-NUvention-Web+Media-2020-Q1-Value-Prop-Canvas-to-BMC.png)
 
-As we began two years ago, we will run a [“Development Bootcamp”](..\2019-02-05-Coding-Bootcamp) in weeks 2-4 in the evening focused on some basic web development skills (React, Firebase, Github). We will conclude the bootcamp with a mini design sprint where the team as a whole works to implement a slice of function for their working idea. We've more fully integrated the mini-design sprint into the curriculum, by an initial exercise in class where teams start to think about their scenario and four panel before the three hour coding session.
+As we began two years ago, we will run a [“Development Bootcamp”](/writing/2019-02-05-coding-bootcamp/) in weeks 2-4 in the evening focused on some basic web development skills (React, Firebase, Github). We will conclude the bootcamp with a mini design sprint where the team as a whole works to implement a slice of function for their working idea. We've more fully integrated the mini-design sprint into the curriculum, by an initial exercise in class where teams start to think about their scenario and four panel before the three hour coding session.
 
 #### Faculty
 

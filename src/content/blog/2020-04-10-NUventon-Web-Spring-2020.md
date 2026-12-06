@@ -15,7 +15,7 @@ On Wednesday April 8, 2020, we began executing on the biggest mid course pivot w
 
 #### NUvention Web+Media
 
-NUvention Web is the two quarter course in software entrepreneurship I have been teaching for more than ten years. I wrote a [post recapping the first quarter](../2020-04-07-NUvention-Web+Media-2020-Q1/) prior to COVID
+NUvention Web is the two quarter course in software entrepreneurship I have been teaching for more than ten years. I wrote a [post recapping the first quarter](/writing/2020-04-07-nuvention-webmedia-2020-q1/) prior to COVID
 
 #### Changes
 

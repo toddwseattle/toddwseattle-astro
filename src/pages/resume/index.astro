@@ -1,7 +1,7 @@
 ---
 import { getCollection, render } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import Header from "../../components/Header";
+import Header from "../../components/Header.astro";
 import Footer from "../../components/Footer";
 import Container from "../../components/ui/Container";
 import TitleSection from "../../components/ui/TitleSection";
@@ -36,11 +36,10 @@ const sortedNonprofits = nonprofits
 ---
 
 <BaseLayout title={title} description={description}>
-  <Header client:load />
+  <Header />
   <main class="py-16">
     <Container>
       <TitleSection
-        client:load
         title="Todd Warren - Resume"
         subtitle="Experience, skills, education, and nonprofit work"
         center
@@ -135,5 +134,5 @@ const sortedNonprofits = nonprofits
       </section>
     </Container>
   </main>
-  <Footer client:load />
+  <Footer />
 </BaseLayout>

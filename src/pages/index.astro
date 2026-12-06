@@ -1,7 +1,7 @@
 ---
 import { getCollection } from "astro:content";
 import BaseLayout from "../layouts/BaseLayout.astro";
-import Header from "../components/Header";
+import Header from "../components/Header.astro";
 import Footer from "../components/Footer";
 import HeroBanner from "../components/HeroBanner.astro";
 import BlogGrid from "../components/blog/BlogGrid.astro";
@@ -32,7 +32,7 @@ const recentPosts = (
     }}
   />
 
-  <Header client:load />
+  <Header />
 
   <main>
     <HeroBanner />
@@ -202,5 +202,5 @@ const recentPosts = (
     </section>
   </main>
 
-  <Footer client:load />
+  <Footer />
 </BaseLayout>

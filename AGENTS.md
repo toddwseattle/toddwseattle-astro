@@ -368,7 +368,7 @@ Create an Astro component for [feature] following these requirements:
 
 ```
 Create a React component for [interactive feature]:
-- Use client:load (or appropriate directive)
+- Use the least eager directive that works (`client:visible` or `client:idle`; `client:load` only if needed on first paint)
 - Add TypeScript interfaces for props
 - Include data-testid attributes for testing
 - Style with Tailwind design tokens
