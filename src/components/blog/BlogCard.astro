@@ -51,21 +51,19 @@ const getCategoryLabel = (cat: string) => {
   class="group relative bg-paper-50 dark:bg-surface-dark rounded-lg border border-graphite-600/20 dark:border-graphite-600 hover:border-graphite-400 dark:hover:border-ink-600 transition-colors duration-300 overflow-hidden focus-within:ring-2 ring-accent-teal"
 >
   <a href={`/writing/${slug}/`} class="block">
-    {
-      cover && (
-        <div class="relative aspect-video w-full overflow-hidden bg-paper-200 dark:bg-graphite-700">
-          <Image
-            src={cover}
-            alt={title}
-            width={600}
-            height={338}
-            loading="lazy"
-            decoding="async"
-            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-          />
-        </div>
-      )
-    }
+    {cover && <div
+      class="relative aspect-video w-full overflow-hidden bg-paper-200 dark:bg-graphite-700"
+    >
+      <Image
+        src={cover}
+        alt={title}
+        width={600}
+        height={338}
+        loading="lazy"
+        decoding="async"
+        class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+      />
+    </div>}
 
     <div class="p-6">
       <div
@@ -90,27 +88,21 @@ const getCategoryLabel = (cat: string) => {
     </div>
   </a>
 
-  {
-    (category || (tags && tags.length > 0)) && (
-      <div class="px-6 pb-6 flex flex-wrap gap-2">
-        {category && (
-          <a
-            href={`/writing/tag/${slugify(category)}/`}
-            class="inline-flex items-center px-2.5 py-0.5 rounded-full font-sans text-xs font-medium bg-paper-200 text-ink-800 dark:bg-graphite-600 dark:text-paper-100 hover:bg-graphite-400/20 dark:hover:bg-ink-600 transition-colors"
-          >
-            {getCategoryLabel(category)}
-          </a>
-        )}
-        {tags &&
-          tags.map((tag) => (
-            <a
-              href={`/writing/tag/${slugify(tag)}/`}
-              class="inline-flex items-center px-2.5 py-0.5 rounded-full font-sans text-xs font-medium bg-paper-200 text-ink-800 dark:bg-graphite-700 dark:text-paper-200 hover:bg-graphite-400/20 dark:hover:bg-graphite-600 transition-colors"
-            >
-              {tag}
-            </a>
-          ))}
-      </div>
-    )
-  }
+  {(category || (tags && tags.length > 0)) && <div
+    class="px-6 pb-6 flex flex-wrap gap-2"
+  >
+    {category && <a
+      href={`/writing/tag/${slugify(category)}/`}
+      class="inline-flex items-center px-2.5 py-0.5 rounded-full font-sans text-xs font-medium bg-paper-200 text-ink-800 dark:bg-graphite-600 dark:text-paper-100 hover:bg-graphite-400/20 dark:hover:bg-ink-600 transition-colors"
+    >
+      {getCategoryLabel(category)}
+    </a>}
+    {tags &&
+      tags.map((tag) => <a
+        href={`/writing/tag/${slugify(tag)}/`}
+        class="inline-flex items-center px-2.5 py-0.5 rounded-full font-sans text-xs font-medium bg-paper-200 text-ink-800 dark:bg-graphite-700 dark:text-paper-200 hover:bg-graphite-400/20 dark:hover:bg-graphite-600 transition-colors"
+      >
+        {tag}
+      </a>)}
+  </div>}
 </article>

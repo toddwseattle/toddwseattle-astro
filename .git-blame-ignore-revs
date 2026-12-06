@@ -1,0 +1,6 @@
+# Commits that only reformat code. GitHub's blame view skips these automatically.
+# Locally: git config blame.ignoreRevsFile .git-blame-ignore-revs
+# Hashes must match main, so merge these with a merge commit, not a squash.
+
+# (style): reformat .astro files with prettier-plugin-astro 1.1.2
+f211142549fd08c81e2d98ee6df8a6d58bbe0260

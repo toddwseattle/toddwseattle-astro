@@ -67,64 +67,48 @@ const coverSrc = cover?.src;
           Topics Covered
         </h2>
         <ul class="space-y-2 text-ink-600 dark:text-paper-200">
-          {
-            topics.map((topic) => (
-              <li class="flex items-start">
-                <span class="text-ink-800 dark:text-paper-100 mr-3 font-bold">
-                  •
-                </span>
-                <span>{topic}</span>
-              </li>
-            ))
-          }
+          {topics.map((topic) => <li class="flex items-start">
+            <span class="text-ink-800 dark:text-paper-100 mr-3 font-bold">
+              •
+            </span>
+            <span>{topic}</span>
+          </li>)}
         </ul>
       </section>
 
       {/* Example Projects Section */}
-      {
-        exampleProjects && exampleProjects.length > 0 && (
-          <section class="mb-12">
-            <h2 class="text-2xl font-bold text-ink-800 dark:text-paper-100 mb-4">
-              Example Projects
-            </h2>
-            <ul class="space-y-2 text-ink-600 dark:text-paper-200">
-              {exampleProjects.map((project) => (
-                <li class="flex items-start">
-                  <span class="text-ink-800 dark:text-paper-100 mr-3 font-bold">
-                    →
-                  </span>
-                  <span>{project}</span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )
-      }
+      {exampleProjects && exampleProjects.length > 0 && <section class="mb-12">
+        <h2 class="text-2xl font-bold text-ink-800 dark:text-paper-100 mb-4">
+          Example Projects
+        </h2>
+        <ul class="space-y-2 text-ink-600 dark:text-paper-200">
+          {exampleProjects.map((project) => <li class="flex items-start">
+            <span class="text-ink-800 dark:text-paper-100 mr-3 font-bold">
+              →
+            </span>
+            <span>{project}</span>
+          </li>)}
+        </ul>
+      </section>}
 
       {/* Public Artifacts Section */}
-      {
-        publicArtifacts && publicArtifacts.length > 0 && (
-          <section class="mb-12">
-            <h2 class="text-2xl font-bold text-ink-800 dark:text-paper-100 mb-4">
-              Public Artifacts & Links
-            </h2>
-            <ul class="space-y-3">
-              {publicArtifacts.map((artifact) => (
-                <li>
-                  <a
-                    href={artifact.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="text-ink-800 underline decoration-accent-teal hover:decoration-ink-800 dark:text-paper-100 dark:hover:decoration-paper-100 hover:underline font-medium"
-                  >
-                    {artifact.title} →
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )
-      }
+      {publicArtifacts && publicArtifacts.length > 0 && <section class="mb-12">
+        <h2 class="text-2xl font-bold text-ink-800 dark:text-paper-100 mb-4">
+          Public Artifacts & Links
+        </h2>
+        <ul class="space-y-3">
+          {publicArtifacts.map((artifact) => <li>
+            <a
+              href={artifact.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-ink-800 underline decoration-accent-teal hover:decoration-ink-800 dark:text-paper-100 dark:hover:decoration-paper-100 hover:underline font-medium"
+            >
+              {artifact.title} →
+            </a>
+          </li>)}
+        </ul>
+      </section>}
 
       {/* Course Content Section */}
       <section class="mb-12 prose prose-lg max-w-none">

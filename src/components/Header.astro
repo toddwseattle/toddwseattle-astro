@@ -35,16 +35,12 @@ const mainNavItems: MainNavItem[] = [
 
       <!-- Desktop Navigation -->
       <nav class="hidden md:flex gap-6">
-        {
-          mainNavItems.map((item) => (
-            <a
-              href={item.slug}
-              class="font-medium text-ink-800 underline-offset-4 decoration-accent-teal transition-colors hover:underline hover:decoration-2 dark:text-paper-100 dark:hover:decoration-paper-100"
-            >
-              {item.title}
-            </a>
-          ))
-        }
+        {mainNavItems.map((item) => <a
+          href={item.slug}
+          class="font-medium text-ink-800 underline-offset-4 decoration-accent-teal transition-colors hover:underline hover:decoration-2 dark:text-paper-100 dark:hover:decoration-paper-100"
+        >
+          {item.title}
+        </a>)}
       </nav>
 
       <!-- Mobile Menu Toggle -->
@@ -70,16 +66,12 @@ const mainNavItems: MainNavItem[] = [
 
     <!-- Mobile Navigation -->
     <nav id="mobile-nav" class="md:hidden pb-4 flex flex-col gap-3" hidden>
-      {
-        mainNavItems.map((item) => (
-          <a
-            href={item.slug}
-            class="py-2 font-medium text-ink-800 underline-offset-4 decoration-accent-teal hover:underline hover:decoration-2 dark:text-paper-100"
-          >
-            {item.title}
-          </a>
-        ))
-      }
+      {mainNavItems.map((item) => <a
+        href={item.slug}
+        class="py-2 font-medium text-ink-800 underline-offset-4 decoration-accent-teal hover:underline hover:decoration-2 dark:text-paper-100"
+      >
+        {item.title}
+      </a>)}
     </nav>
   </div>
 </header>
