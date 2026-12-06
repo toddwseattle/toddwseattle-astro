@@ -27,15 +27,11 @@ interface Props {
 }
 
 const { entry } = Astro.props as Props;
-const { title, description, cover, type, timelineKey } = entry.data as any;
+const { title, description, cover, type, timelineKey } = entry.data;
 const rendered = await render(entry);
 const isSlides = type === "slides";
 
-// Extract src from ImageMetadata object or use string directly
-const coverSrc =
-  cover && typeof cover === "object" && "src" in cover
-    ? (cover as any).src
-    : cover;
+const coverSrc = cover;
 ---
 
 <BaseLayout

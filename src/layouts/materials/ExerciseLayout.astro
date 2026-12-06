@@ -8,7 +8,7 @@ interface Props {
 }
 
 const { entry, rendered } = Astro.props as Props;
-const difficulty = (entry.data as any).difficulty as string | undefined;
+const { difficulty } = entry.data;
 ---
 
 <article class="py-16">

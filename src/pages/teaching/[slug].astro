@@ -33,11 +33,7 @@ const {
 } = course.data;
 const { Content } = await render(course);
 
-// Extract src from ImageMetadata object or use string directly
-const coverSrc =
-  cover && typeof cover === "object" && "src" in cover
-    ? (cover as any).src
-    : cover;
+const coverSrc = cover;
 ---
 
 <BaseLayout title={title} description={description} image={coverSrc}>

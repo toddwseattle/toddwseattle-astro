@@ -44,12 +44,6 @@ const getDifficultyBadgeClasses = (_difficulty: string) => {
   return "bg-paper-200 text-ink-600 dark:bg-graphite-700 dark:text-paper-200";
 };
 
-// Extract src from ImageMetadata object or use string directly
-const getCoverSrc = (cover: any) => {
-  return cover && typeof cover === "object" && "src" in cover
-    ? cover.src
-    : cover;
-};
 ---
 
 {
@@ -95,7 +89,7 @@ const getCoverSrc = (cover: any) => {
             cover,
             timelineKey,
           } = material.data;
-          const coverSrc = getCoverSrc(cover);
+          const coverSrc = cover;
 
           return (
             <article

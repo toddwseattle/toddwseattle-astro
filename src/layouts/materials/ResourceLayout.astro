@@ -8,7 +8,7 @@ interface Props {
 }
 
 const { entry, rendered } = Astro.props as Props;
-const resources = (entry.data as any).resources || [];
+const resources = entry.data.resources ?? [];
 ---
 
 <article class="py-16">
@@ -47,7 +47,7 @@ const resources = (entry.data as any).resources || [];
                   </tr>
                 </thead>
                 <tbody class="bg-paper-50 dark:bg-surface-dark divide-y divide-graphite-600/20 dark:divide-graphite-600">
-                  {resources.map((r: any) => (
+                  {resources.map((r) => (
                     <tr>
                       <td class="px-6 py-4">
                         <a
