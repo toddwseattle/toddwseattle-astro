@@ -44,7 +44,7 @@ step "Metadata"
 } | tee "$OUT/meta.txt"
 
 step "Import graph (Astro-aware; replaces madge, which cannot read .astro imports)"
-run graph node "$SKILL_DIR/scripts/astro-graph.mjs" src "$OUT"
+run graph node "$SKILL_DIR/scripts/astro-graph.mjs" src "$OUT" "$SKILL_DIR/review.config.json"
 if command -v dot >/dev/null; then
   dot -Tsvg "$OUT/graph.dot" -o "$OUT/repo-deps.svg" && echo "    rendered repo-deps.svg"
 else
@@ -54,7 +54,13 @@ fi
 step "Dead code and dependencies (knip; successor to ts-prune, understands Astro)"
 # The skill's own scripts are not imported by the site; a temp config ignores
 # them without touching package.json or adding a knip config to the repo.
-echo '{"ignore":[".github/**"]}' >"$OUT/knip.config.json"
+# Library index files (review.config.json) are public entry points, so their
+# exports are API for other projects, not dead code.
+node -e '
+  const c = require(process.argv[1]);
+  const entry = (c.libraries || []).map((l) => `src/${l}/index.{ts,tsx}`);
+  console.log(JSON.stringify({ ignore: [".github/**"], entry: ["src/pages/**/*.{astro,ts}", "src/content.config.ts", ...entry] }));
+' "$SKILL_DIR/review.config.json" >"$OUT/knip.config.json"
 run knip npx -y knip --no-progress --no-exit-code --config "$OUT/knip.config.json"
 
 step "Duplication (jscpd, with .astro mapped to markup so it is not skipped)"

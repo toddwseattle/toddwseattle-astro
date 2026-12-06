@@ -1,0 +1,4 @@
+{
+  "$comment": "Project-specific settings for the astro-code-review skill. libraries: directories under src/ that are self-contained, portable packages. Imports into a library are allowed from any layer; a library must not import anything outside its own directory. Its index.ts is treated as a public entry point, so knip does not report its exports as unused.",
+  "libraries": ["components/timeline"]
+}
