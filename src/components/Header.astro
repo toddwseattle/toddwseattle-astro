@@ -1,0 +1,101 @@
+---
+// Site header. Rendered at build time; the only client code is the small
+// script below that toggles the mobile menu, so pages ship no React for it.
+interface MainNavItem {
+  title: string;
+  slug: string;
+}
+
+const mainNavItems: MainNavItem[] = [
+  { title: "Home", slug: "/" },
+  { title: "Teaching", slug: "/teaching/" },
+  { title: "Writing", slug: "/writing/" },
+  { title: "AutoSoftToday", slug: "/autosoft-today/" },
+  { title: "Consulting", slug: "/consulting/" },
+  { title: "About", slug: "/about/" },
+];
+---
+
+<header
+  class="border-b border-graphite-600/20 bg-paper-50 font-sans dark:border-graphite-600 dark:bg-graphite-700"
+>
+  <div class="container mx-auto px-4">
+    <div class="flex items-center justify-between py-4">
+      <!-- Logo -->
+      <a href="/" class="flex items-center gap-3">
+        <div
+          class="w-12 h-12 rounded-full bg-ink-800 dark:bg-paper-100 flex items-center justify-center text-paper-50 dark:text-ink-800 font-bold"
+        >
+          TW
+        </div>
+        <span class="text-xl font-semibold text-ink-800 dark:text-paper-100">
+          Todd Warren
+        </span>
+      </a>
+
+      <!-- Desktop Navigation -->
+      <nav class="hidden md:flex gap-6">
+        {
+          mainNavItems.map((item) => (
+            <a
+              href={item.slug}
+              class="font-medium text-ink-800 underline-offset-4 decoration-accent-teal transition-colors hover:underline hover:decoration-2 dark:text-paper-100 dark:hover:decoration-paper-100"
+            >
+              {item.title}
+            </a>
+          ))
+        }
+      </nav>
+
+      <!-- Mobile Menu Toggle -->
+      <button
+        type="button"
+        class="group md:hidden flex flex-col gap-1.5 w-8 h-8 justify-center"
+        aria-label="Toggle menu"
+        aria-expanded="false"
+        aria-controls="mobile-nav"
+        data-menu-toggle
+      >
+        <span
+          class="block h-0.5 bg-ink-800 dark:bg-paper-100 transition-all group-aria-expanded:rotate-45 group-aria-expanded:translate-y-2"
+        ></span>
+        <span
+          class="block h-0.5 bg-ink-800 dark:bg-paper-100 transition-all group-aria-expanded:opacity-0"
+        ></span>
+        <span
+          class="block h-0.5 bg-ink-800 dark:bg-paper-100 transition-all group-aria-expanded:-rotate-45 group-aria-expanded:-translate-y-2"
+        ></span>
+      </button>
+    </div>
+
+    <!-- Mobile Navigation -->
+    <nav id="mobile-nav" class="md:hidden pb-4 flex flex-col gap-3" hidden>
+      {
+        mainNavItems.map((item) => (
+          <a
+            href={item.slug}
+            class="py-2 font-medium text-ink-800 underline-offset-4 decoration-accent-teal hover:underline hover:decoration-2 dark:text-paper-100"
+          >
+            {item.title}
+          </a>
+        ))
+      }
+    </nav>
+  </div>
+</header>
+
+<script>
+  document
+    .querySelectorAll<HTMLButtonElement>("[data-menu-toggle]")
+    .forEach((button) => {
+      const menu = document.getElementById(
+        button.getAttribute("aria-controls") ?? "",
+      );
+      if (!menu) return;
+      button.addEventListener("click", () => {
+        const open = button.getAttribute("aria-expanded") === "true";
+        button.setAttribute("aria-expanded", String(!open));
+        menu.hidden = open;
+      });
+    });
+</script>

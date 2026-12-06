@@ -3,7 +3,7 @@ import { getCollection, render } from "astro:content";
 import type { CollectionEntry } from "astro:content";
 import { Image } from "astro:assets";
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import Header from "../../components/Header";
+import Header from "../../components/Header.astro";
 import Footer from "../../components/Footer";
 import Container from "../../components/ui/Container";
 import { calculateReadingTime, formatReadingTime } from "../../lib/readingTime";
@@ -74,7 +74,7 @@ const tagLinks = Array.from(
   modifiedTime={updatedDate ? new Date(updatedDate).toISOString() : undefined}
   tags={tagLinks}
 >
-  <Header client:load />
+  <Header />
   <article class="py-16">
     {
       cover && (
