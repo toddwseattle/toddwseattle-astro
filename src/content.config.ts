@@ -175,57 +175,59 @@ const newsletter = defineCollection({
 
 const teaching = defineCollection({
   loader: contentLoader("teaching"),
-  schema: z.object({
-    title: z.string(),
-    description: z.string(),
-    philosophy: z.string(),
-    topics: z.array(z.string()),
-    exampleProjects: z.array(z.string()).optional(),
-    publicArtifacts: z
-      .array(
-        z.object({
-          title: z.string(),
-          url: z.string(),
-        }),
-      )
-      .optional(),
-    date: z.string(),
-    cover: z.string().optional(),
-    draft: z.boolean().default(false),
-  }),
+  schema: ({ image }) =>
+    z.object({
+      title: z.string(),
+      description: z.string(),
+      philosophy: z.string(),
+      topics: z.array(z.string()),
+      exampleProjects: z.array(z.string()).optional(),
+      publicArtifacts: z
+        .array(
+          z.object({
+            title: z.string(),
+            url: z.string(),
+          }),
+        )
+        .optional(),
+      date: z.string(),
+      cover: image().optional(),
+      draft: z.boolean().default(false),
+    }),
 });
 
 const courseMaterialsCollection = defineCollection({
   loader: contentLoader("course-materials"),
-  schema: z.object({
-    title: z.string(),
-    description: z.string(),
-    courses: z.array(z.string()),
-    type: z.enum([
-      "exercise",
-      "resource",
-      "post",
-      "tutorial",
-      "slides",
-      "examples",
-      "student work",
-    ]),
-    difficulty: z.enum(["beginner", "intermediate", "advanced"]).optional(),
-    date: z.string(),
-    cover: z.string().optional(),
-    resources: z
-      .array(
-        z.object({
-          title: z.string(),
-          // Zod 4 moved the string formats to the top-level z namespace
-          url: z.url(),
-          description: z.string().optional(),
-        }),
-      )
-      .optional(),
-    timelineKey: z.enum(timelineKeys).optional(),
-    draft: z.boolean().default(false),
-  }),
+  schema: ({ image }) =>
+    z.object({
+      title: z.string(),
+      description: z.string(),
+      courses: z.array(z.string()),
+      type: z.enum([
+        "exercise",
+        "resource",
+        "post",
+        "tutorial",
+        "slides",
+        "examples",
+        "student work",
+      ]),
+      difficulty: z.enum(["beginner", "intermediate", "advanced"]).optional(),
+      date: z.string(),
+      cover: image().optional(),
+      resources: z
+        .array(
+          z.object({
+            title: z.string(),
+            // Zod 4 moved the string formats to the top-level z namespace
+            url: z.url(),
+            description: z.string().optional(),
+          }),
+        )
+        .optional(),
+      timelineKey: z.enum(timelineKeys).optional(),
+      draft: z.boolean().default(false),
+    }),
 });
 
 export const collections = {

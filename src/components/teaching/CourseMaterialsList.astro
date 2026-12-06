@@ -1,5 +1,6 @@
 ---
 import { getCollection } from "astro:content";
+import { Image } from "astro:assets";
 
 interface Props {
   courseSlug?: string;
@@ -89,7 +90,6 @@ const getDifficultyBadgeClasses = (_difficulty: string) => {
             cover,
             timelineKey,
           } = material.data;
-          const coverSrc = cover;
 
           return (
             <article
@@ -101,10 +101,12 @@ const getDifficultyBadgeClasses = (_difficulty: string) => {
                 aria-label={`Open ${title}`}
                 class="block focus:outline-hidden"
               >
-                {coverSrc && (
+                {cover && (
                   <div class="relative aspect-video w-full overflow-hidden bg-paper-200 dark:bg-graphite-700">
-                    <img
-                      src={coverSrc}
+                    <Image
+                      src={cover}
+                      width={800}
+                      height={450}
                       alt={title}
                       loading="lazy"
                       decoding="async"

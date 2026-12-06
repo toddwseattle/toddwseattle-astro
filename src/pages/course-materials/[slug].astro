@@ -1,5 +1,6 @@
 ---
 import { getCollection, render } from "astro:content";
+import { Image } from "astro:assets";
 import type { CollectionEntry } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Header from "../../components/Header.astro";
@@ -31,7 +32,7 @@ const { title, description, cover, type, timelineKey } = entry.data;
 const rendered = await render(entry);
 const isSlides = type === "slides";
 
-const coverSrc = cover;
+const coverSrc = cover?.src;
 ---
 
 <BaseLayout
@@ -58,11 +59,13 @@ const coverSrc = cover;
       <PostLayout entry={entry} rendered={rendered} />
     ) : (
       <article class="py-16">
-        {coverSrc && (
+        {cover && (
           <div class="w-full mb-10 overflow-hidden rounded-lg bg-paper-200 dark:bg-graphite-700 aspect-video">
-            <img
-              src={coverSrc}
+            <Image
+              src={cover}
               alt={title}
+              width={1200}
+              height={675}
               loading="eager"
               decoding="async"
               class="w-full h-full object-cover"

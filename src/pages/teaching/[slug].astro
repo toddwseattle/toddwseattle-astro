@@ -33,7 +33,7 @@ const {
 } = course.data;
 const { Content } = await render(course);
 
-const coverSrc = cover;
+const coverSrc = cover?.src;
 ---
 
 <BaseLayout title={title} description={description} image={coverSrc}>
