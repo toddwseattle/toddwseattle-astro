@@ -68,6 +68,18 @@ describe("InteractiveTimeline behavior", () => {
     });
   });
 
+  describe("keyboard", () => {
+    it("previews an event when its dot receives keyboard focus", async () => {
+      const user = userEvent.setup();
+      render(<InteractiveTimeline timeline={timeline} />);
+      expect(screen.queryByText("Eurodollar market")).not.toBeInTheDocument();
+      dot(/^1970: /).focus();
+      expect(await screen.findByText("Eurodollar market")).toBeInTheDocument();
+      await user.keyboard("{Enter}");
+      expect(dot(/^1970: /)).toHaveAttribute("aria-pressed", "true");
+    });
+  });
+
   describe("detail panel", () => {
     it("opens on dot click with description, link and image, and toggles closed", async () => {
       const user = userEvent.setup();
@@ -124,6 +136,17 @@ describe("InteractiveTimeline behavior", () => {
 
       await user.click(screen.getByText("All"));
       expect(dotCount()).toBe(2);
+    });
+
+    it("uses the shared CategoryFilter radiogroup when uncontrolled", () => {
+      render(<InteractiveTimeline timeline={timeline} />);
+      const group = screen.getByRole("radiogroup", {
+        name: "Filter timeline by category",
+      });
+      expect(within(group).getByRole("radio", { name: "All" })).toHaveAttribute(
+        "aria-checked",
+        "true",
+      );
     });
 
     it("hides the built-in filter and follows props when controlled", () => {
