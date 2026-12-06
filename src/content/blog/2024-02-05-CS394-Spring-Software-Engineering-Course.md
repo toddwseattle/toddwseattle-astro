@@ -40,7 +40,7 @@ The course is scheduled for Tuesdays and Thursdays in person at 9:30 am. Room TB
 
 ##### How is the course the same or different from Professor Riesbeck's CS394?
 
-They will be very similar. Dr. Riesbeck and I have taught together in [NUVention Web](../2020-04-07-NUvention-Web+Media-2020-Q1/), and the syllabus for spring 394 is a derivative of his. The second project may have some differences in client orientation and structure. I also have a preference for TypeScript and Dr. Riesbeck does not.
+They will be very similar. Dr. Riesbeck and I have taught together in [NUVention Web](/writing/2020-04-07-nuvention-webmedia-2020-q1/), and the syllabus for spring 394 is a derivative of his. The second project may have some differences in client orientation and structure. I also have a preference for TypeScript and Dr. Riesbeck does not.
 
 ##### If I apply for Professor Riesbeck's course do I need to apply to yours?
 
