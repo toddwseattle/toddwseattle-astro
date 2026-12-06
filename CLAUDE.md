@@ -54,6 +54,8 @@ Full component, styling, and Astro-specific patterns are in [.github/copilot-ins
 
 For whole-site QA coverage audits, regression work, and deciding when to add Vitest unit tests versus Playwright e2e tests, use the shared skill at [.github/skills/qa-site-coverage/SKILL.md](.github/skills/qa-site-coverage/SKILL.md).
 
+For architecture and code-quality reviews (dead code, duplication, hotspots, code smells, the CS 394 code review lab), use [.github/skills/astro-code-review/SKILL.md](.github/skills/astro-code-review/SKILL.md). It writes dated reviews to `docs/reviews/` and has an opt-in improve mode.
+
 **Summary of non-obvious rules:**
 
 - **Astro-first decision tree:** HTML/CSS only → `.astro`; simple interactivity → `.astro` with `<script>`; complex state → React + `client:*`

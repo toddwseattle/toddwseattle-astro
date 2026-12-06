@@ -17,14 +17,17 @@ fs.mkdirSync(outDir, { recursive: true });
 
 const CODE_EXT = [".astro", ".ts", ".tsx", ".js", ".mjs", ".jsx"];
 const RESOLVE_EXT = ["", ...CODE_EXT, ".md", ".mdx", ".json", ".css"];
-const isTest = (f) => /\.(test|spec)\.[tj]sx?$/.test(f) || /testSetup\.[tj]s$/.test(f);
+const isTest = (f) =>
+  /\.(test|spec)\.[tj]sx?$/.test(f) || /testSetup\.[tj]s$/.test(f);
 
 /** Recursively list code files. */
 function walk(dir) {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((d) => {
     const p = path.join(dir, d.name);
     if (d.isDirectory()) return walk(p);
-    return CODE_EXT.includes(path.extname(d.name)) && !d.name.endsWith(".d.ts") ? [p] : [];
+    return CODE_EXT.includes(path.extname(d.name)) && !d.name.endsWith(".d.ts")
+      ? [p]
+      : [];
   });
 }
 
@@ -32,7 +35,9 @@ function walk(dir) {
 function scriptText(file, text) {
   if (!file.endsWith(".astro")) return text;
   const fm = text.match(/^\s*---\r?\n([\s\S]*?)\r?\n---/);
-  const scripts = [...text.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+  const scripts = [
+    ...text.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g),
+  ].map((m) => m[1]);
   return [fm?.[1] ?? "", ...scripts].join("\n");
 }
 
@@ -56,7 +61,9 @@ function resolveSpec(fromFile, spec) {
 
 const files = walk(srcDir);
 const rel = (f) => path.relative(srcDir, f);
-const nodes = new Map(files.map((f) => [rel(f), { out: new Set(), in: new Set(), lines: 0 }]));
+const nodes = new Map(
+  files.map((f) => [rel(f), { out: new Set(), in: new Set(), lines: 0 }]),
+);
 const islands = [];
 const external = new Map();
 
@@ -70,7 +77,9 @@ for (const file of files) {
   for (const m of code.matchAll(IMPORT_RE)) {
     const spec = m[1] ?? m[2];
     if (!spec.startsWith(".")) {
-      const pkg = spec.startsWith("@") ? spec.split("/").slice(0, 2).join("/") : spec.split("/")[0];
+      const pkg = spec.startsWith("@")
+        ? spec.split("/").slice(0, 2).join("/")
+        : spec.split("/")[0];
       external.set(pkg, (external.get(pkg) ?? 0) + 1);
       continue;
     }
@@ -86,7 +95,12 @@ for (const file of files) {
 
   if (file.endsWith(".astro")) {
     for (const m of text.matchAll(/<([A-Z][\w.]*)\b([^>]*?)\bclient:(\w+)/g)) {
-      islands.push({ in: id, component: m[1], target: localNames.get(m[1]) ?? null, directive: m[3] });
+      islands.push({
+        in: id,
+        component: m[1],
+        target: localNames.get(m[1]) ?? null,
+        directive: m[3],
+      });
     }
   }
 }
@@ -94,7 +108,9 @@ for (const file of files) {
 // Entry points: routes, content config, middleware. Tests are entry points for
 // reachability purposes but are excluded from fan-in counts.
 const isEntry = (id) =>
-  id.startsWith("pages/") || /^content\.config\.|^middleware\.|^env\.d\.ts/.test(id) || isTest(id);
+  id.startsWith("pages/") ||
+  /^content\.config\.|^middleware\.|^env\.d\.ts/.test(id) ||
+  isTest(id);
 
 // Reachability from entry points.
 const reachable = new Set();
@@ -108,17 +124,31 @@ while (stack.length) {
 
 // Cycle detection (Tarjan SCC).
 let index = 0;
-const idx = new Map(), low = new Map(), onStack = new Set(), st = [], cycles = [];
+const idx = new Map(),
+  low = new Map(),
+  onStack = new Set(),
+  st = [],
+  cycles = [];
 function strong(v) {
-  idx.set(v, index); low.set(v, index); index++; st.push(v); onStack.add(v);
+  idx.set(v, index);
+  low.set(v, index);
+  index++;
+  st.push(v);
+  onStack.add(v);
   for (const w of nodes.get(v).out) {
-    if (!idx.has(w)) { strong(w); low.set(v, Math.min(low.get(v), low.get(w))); }
-    else if (onStack.has(w)) low.set(v, Math.min(low.get(v), idx.get(w)));
+    if (!idx.has(w)) {
+      strong(w);
+      low.set(v, Math.min(low.get(v), low.get(w)));
+    } else if (onStack.has(w)) low.set(v, Math.min(low.get(v), idx.get(w)));
   }
   if (low.get(v) === idx.get(v)) {
     const comp = [];
     let w;
-    do { w = st.pop(); onStack.delete(w); comp.push(w); } while (w !== v);
+    do {
+      w = st.pop();
+      onStack.delete(w);
+      comp.push(w);
+    } while (w !== v);
     if (comp.length > 1) cycles.push(comp);
   }
 }
@@ -142,19 +172,40 @@ const hubs = rows
   .slice(0, 10);
 
 // Layer rule violations: lower layers must not import upward.
-const RANK = { pages: 0, layouts: 1, components: 2, content: 3, lib: 4, data: 4, config: 4, utils: 4 };
+const RANK = {
+  pages: 0,
+  layouts: 1,
+  components: 2,
+  content: 3,
+  lib: 4,
+  data: 4,
+  config: 4,
+  utils: 4,
+};
 const violations = [];
 for (const [id, n] of nodes) {
   if (isTest(id)) continue;
   for (const t of n.out) {
-    const a = RANK[layer(id)], b = RANK[layer(t)];
-    if (a !== undefined && b !== undefined && b < a) violations.push(`${id} → ${t}`);
+    const a = RANK[layer(id)],
+      b = RANK[layer(t)];
+    if (a !== undefined && b !== undefined && b < a)
+      violations.push(`${id} → ${t}`);
   }
 }
 
 fs.writeFileSync(
   path.join(outDir, "graph.json"),
-  JSON.stringify({ rows, islands, cycles, violations, external: Object.fromEntries(external) }, null, 2),
+  JSON.stringify(
+    {
+      rows,
+      islands,
+      cycles,
+      violations,
+      external: Object.fromEntries(external),
+    },
+    null,
+    2,
+  ),
 );
 
 const dot = [
@@ -176,7 +227,12 @@ fs.writeFileSync(path.join(outDir, "graph.dot"), dot);
 
 const table = (rs) =>
   ["| File | Layer | Lines | Fan-in | Fan-out |", "|---|---|---:|---:|---:|"]
-    .concat(rs.map((r) => `| \`${r.id}\` | ${r.layer} | ${r.lines} | ${r.fanIn} | ${r.fanOut} |`))
+    .concat(
+      rs.map(
+        (r) =>
+          `| \`${r.id}\` | ${r.layer} | ${r.lines} | ${r.fanIn} | ${r.fanOut} |`,
+      ),
+    )
     .join("\n");
 
 const md = `# Import graph (Astro-aware)
@@ -199,18 +255,28 @@ ${islands.length} hydrated usages. Static-looking components hydrated with \`cli
 ${Object.values(
   islands.reduce((acc, i) => {
     const k = `${i.target ?? i.component}|${i.directive}`;
-    acc[k] ??= { name: i.target ?? i.component, directive: i.directive, uses: [] };
+    acc[k] ??= {
+      name: i.target ?? i.component,
+      directive: i.directive,
+      uses: [],
+    };
     acc[k].uses.push(i.in);
     return acc;
   }, {}),
 )
   .sort((a, b) => b.uses.length - a.uses.length)
-  .map((g) => `| \`${g.name}\` | ${g.directive} | ${g.uses.length} | ${[...new Set(g.uses)].map((u) => `\`${u}\``).join(", ")} |`)
+  .map(
+    (g) =>
+      `| \`${g.name}\` | ${g.directive} | ${g.uses.length} | ${[...new Set(g.uses)].map((u) => `\`${u}\``).join(", ")} |`,
+  )
   .join("\n")}
 
 ## External packages by import count
 
-${[...external.entries()].sort((a, b) => b[1] - a[1]).map(([p, c]) => `- ${p}: ${c}`).join("\n")}
+${[...external.entries()]
+  .sort((a, b) => b[1] - a[1])
+  .map(([p, c]) => `- ${p}: ${c}`)
+  .join("\n")}
 `;
 fs.writeFileSync(path.join(outDir, "graph.md"), md);
 console.log(md);

@@ -52,12 +52,15 @@ else
 fi
 
 step "Dead code and dependencies (knip; successor to ts-prune, understands Astro)"
-run knip npx -y knip --no-progress --no-exit-code
+# The skill's own scripts are not imported by the site; a temp config ignores
+# them without touching package.json or adding a knip config to the repo.
+echo '{"ignore":[".github/**"]}' >"$OUT/knip.config.json"
+run knip npx -y knip --no-progress --no-exit-code --config "$OUT/knip.config.json"
 
 step "Duplication (jscpd, with .astro mapped to markup so it is not skipped)"
 run jscpd npx -y jscpd src --min-lines 5 --min-tokens 50 \
   --format "typescript,tsx,javascript,markup,css" --formats-exts "markup:astro" \
-  --ignore "**/*.test.*,**/data/**" --reporters console --silent false
+  --ignore "**/*.test.*,**/data/**" --reporters console
 sed -i 's/\x1b\[[0-9;]*m//g' "$OUT/jscpd.txt"
 
 step "Size hotspots (code only; $DATA_GLOB and tests excluded)"
@@ -67,22 +70,25 @@ find src \( -name '*.astro' -o -name '*.ts' -o -name '*.tsx' \) \
 
 step "Churn (commits touching each file, last 12 months, merges excluded)"
 git log --since="12 months ago" --no-merges --format=format: --name-only -- src \
-  | grep -v '^$' | grep -v "$DATA_GLOB" | sort | uniq -c | sort -rn | head -15 | tee "$OUT/churn.txt"
+  | grep -v '^$' | grep -v "$DATA_GLOB" | sort | uniq -c | sort -rn \
+  | while read -r n f; do [[ -f "$f" ]] && printf '%7d %s\n' "$n" "$f"; done \
+  | head -15 | tee "$OUT/churn.txt"
 
 step "Authorship (.mailmap-aware) and human vs AI share"
 git shortlog -sne --no-merges HEAD | tee "$OUT/authors.txt"
 [[ -f .mailmap ]] || echo "    NOTE: no .mailmap; duplicate identities above are not merged" | tee -a "$OUT/authors.txt"
-# Per-file: commits, top author share, AI-authored share (for the hotspot files).
+# Per-file: commits, top human author share, and AI involvement (AI author
+# OR an AI Co-Authored-By trailer), for the churn hotspots.
 {
-  echo "| File | Commits | Top author | Top share | AI share |"
+  echo "| File | Commits | Top author | Top share | AI-involved |"
   echo "|---|---:|---|---:|---:|"
   awk '{print $2}' "$OUT/churn.txt" | while read -r f; do
-    [[ -f "$f" ]] || continue
-    authors="$(git log --no-merges --follow --format='%aN' -- "$f")"
-    total="$(echo "$authors" | grep -c .)"
-    top="$(echo "$authors" | sort | uniq -c | sort -rn | head -1)"
+    log="$(git log --no-merges --follow --format='%aN%x09%(trailers:key=Co-authored-by,valueonly,separator=%x2C)' -- "$f")"
+    total="$(echo "$log" | grep -c .)"
+    [[ "$total" -gt 0 ]] || continue
+    top="$(echo "$log" | cut -f1 | sort | uniq -c | sort -rn | head -1)"
     topn="$(echo "$top" | awk '{print $1}')"; topname="$(echo "$top" | sed -E 's/^ *[0-9]+ //')"
-    ai="$(echo "$authors" | grep -cE "$AI_AUTHORS")"
+    ai="$(echo "$log" | grep -cE "$AI_AUTHORS")"
     printf '| `%s` | %s | %s | %s%% | %s%% |\n' "$f" "$total" "$topname" \
       "$((100 * topn / total))" "$((100 * ai / total))"
   done
@@ -100,7 +106,8 @@ step "Astro rule checks (from CLAUDE.md / copilot-instructions)"
   echo; echo "## CSS modules"
   rg -l '\.module\.css' src || echo "none"
   echo; echo "## Explicit any"
-  rg -n ':\s*any\b|as any\b|<any>' src --glob '*.{ts,tsx,astro}' || echo "none"
+  rg -n ':\s*any\b|as any\b|<any>' src --glob '*.{ts,tsx,astro}' --glob '!*.test.*' || echo "none"
+  echo "(in tests: $(rg -c ':\s*any\b|as any\b|<any>' src --glob '*.test.*' | awk -F: '{s+=$2} END {print s+0}'))"
   echo; echo "## Type-only imports missing 'import type' (heuristic: imported names ending in Props/Type)"
   rg -n '^import \{[^}]*\b\w+(Props|Type)\b[^}]*\} from' src --glob '*.{ts,tsx,astro}' | rg -v 'import type' || echo "none"
   echo; echo "## Browser globals in .astro frontmatter (runs at build time)"
@@ -108,7 +115,7 @@ step "Astro rule checks (from CLAUDE.md / copilot-instructions)"
     awk -v f="$f" 'NR==1&&/^---/{fm=1;next} fm&&/^---/{exit} fm&&/\b(window|document|localStorage|navigator)\./{print f":"NR": "$0}' "$f"
   done
   echo; echo "## Deprecated content APIs (entry.render(), entry.slug, type: \"content\")"
-  rg -n '\.render\(\)|\.slug\b|type:\s*"content"' src --glob '*.{ts,astro}' || echo "none"
+  rg -n '\b(entry|post|item|doc|material|course)\.(render\(\)|slug\b)|type:\s*"content"' src --glob '*.{ts,astro}' || echo "none"
   echo; echo "## client:load usage (prefer client:visible / client:idle, or no directive for static UI)"
   rg -c 'client:load' src --glob '*.astro' || echo "none"
   echo; echo "## Year-based routes (forbidden)"
@@ -130,8 +137,9 @@ if $FULL; then
   run astro-check npx astro check
   step "Production build"
   run build npm run build
-  step "Internal link check on dist/ (external links skipped)"
-  run links npx -y linkinator ./dist --recurse --skip '^https?://' --format text
+  step "Internal link check on dist/ (external links skipped; firebase.json redirects NOT applied)"
+  run links npx -y linkinator ./dist --recurse \
+    --skip 'https?://(?!localhost|127\.0\.0\.1)' --verbosity error
 fi
 
 echo
