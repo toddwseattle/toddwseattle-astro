@@ -45,7 +45,7 @@ const fullImageURL = new URL(image, Astro.site ?? siteConfig.siteUrl).href;
 ---
 
 <!doctype html>
-<html lang={siteConfig.lang}>
+<html lang={siteConfig.lang} class="motion-safe:scroll-smooth">
   <head>
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />

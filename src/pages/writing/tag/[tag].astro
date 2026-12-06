@@ -117,7 +117,6 @@ const tagDescription = tag
   <Header client:load />
   <main class="py-16">
     <TitleSection
-      client:load
       title={tagLabel}
       subtitle={tagDescription}
       center
@@ -146,5 +145,5 @@ const tagDescription = tag
       <BlogGrid posts={filteredPosts} />
     </div>
   </main>
-  <Footer client:load />
+  <Footer />
 </BaseLayout>

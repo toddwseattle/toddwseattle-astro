@@ -20,14 +20,6 @@ const TitleSection: React.FC<TitleSectionProps> = ({
   className = "",
   sections,
 }) => {
-  const handleClick = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
-    e.preventDefault();
-    const element = document.getElementById(id);
-    if (element) {
-      element.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-  };
-
   return (
     <div className={`mb-8 ${center ? "text-center" : ""} ${className}`.trim()}>
       <h2 className="text-3xl md:text-4xl font-bold text-ink-800 dark:text-paper-100 mb-3">
@@ -44,7 +36,6 @@ const TitleSection: React.FC<TitleSectionProps> = ({
             <a
               key={section.id}
               href={`#${section.id}`}
-              onClick={(e) => handleClick(e, section.id)}
               className="min-h-11 rounded-lg bg-accent-teal px-4 py-2 font-medium text-paper-50 transition-colors duration-200 hover:bg-ink-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-teal"
             >
               {section.label}
