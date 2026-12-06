@@ -5,13 +5,22 @@
 // resolves relative imports, and reports fan-in / fan-out, orphans, cycles,
 // React islands (components rendered with client:*), and a Graphviz DOT file.
 //
-// Usage: node astro-graph.mjs <srcDir> <outDir>
+// Usage: node astro-graph.mjs <srcDir> <outDir> [review.config.json]
 // Writes: <outDir>/graph.json, <outDir>/graph.md, <outDir>/graph.dot
 
 import fs from "node:fs";
 import path from "node:path";
 
 const srcDir = path.resolve(process.argv[2] ?? "src");
+// Optional third argument: review.config.json with { "libraries": [...] }.
+const configPath = process.argv[4];
+const config =
+  configPath && fs.existsSync(configPath)
+    ? JSON.parse(fs.readFileSync(configPath, "utf8"))
+    : {};
+const libraries = (config.libraries ?? []).map((l) => l.replace(/\/$/, ""));
+const libraryOf = (id) =>
+  libraries.find((lib) => id === lib || id.startsWith(lib + "/"));
 const outDir = path.resolve(process.argv[3] ?? "review-output");
 fs.mkdirSync(outDir, { recursive: true });
 
@@ -182,10 +191,19 @@ const RANK = {
   config: 4,
   utils: 4,
 };
+// Libraries (from review.config.json) are portable packages: any layer may
+// import into one, but a library must not import outside its own directory.
 const violations = [];
+const libraryEscapes = [];
 for (const [id, n] of nodes) {
   if (isTest(id)) continue;
   for (const t of n.out) {
+    const fromLib = libraryOf(id);
+    if (fromLib) {
+      if (libraryOf(t) !== fromLib) libraryEscapes.push(`${id} → ${t}`);
+      continue;
+    }
+    if (libraryOf(t)) continue;
     const a = RANK[layer(id)],
       b = RANK[layer(t)];
     if (a !== undefined && b !== undefined && b < a)
@@ -201,6 +219,8 @@ fs.writeFileSync(
       islands,
       cycles,
       violations,
+      libraries,
+      libraryEscapes,
       external: Object.fromEntries(external),
     },
     null,
@@ -241,6 +261,7 @@ const md = `# Import graph (Astro-aware)
 - Cycles: ${cycles.length}${cycles.map((c) => `\n  - ${c.join(" ↔ ")}`).join("")}
 - Unreachable from any page/test: ${unreachable.length}${unreachable.map((r) => `\n  - \`${r.id}\``).join("")}
 - Layer violations (lower layer importing a higher one): ${violations.length}${violations.map((v) => `\n  - \`${v}\``).join("")}
+- Libraries: ${libraries.length ? libraries.map((l) => `\`${l}\``).join(", ") : "none configured"}; imports escaping a library: ${libraryEscapes.length}${libraryEscapes.map((v) => `\n  - \`${v}\``).join("")}
 
 ## Hubs (highest fan-in × fan-out)
 

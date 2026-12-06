@@ -15,6 +15,12 @@ export function installTimelineTestEnvironment() {
     value: vi.fn(),
     writable: true,
   });
+  // InteractiveTimeline scrolls its track to the selected era; jsdom has no
+  // Element.scrollTo either.
+  Object.defineProperty(window.HTMLElement.prototype, "scrollTo", {
+    value: vi.fn(),
+    writable: true,
+  });
 }
 
 installTimelineTestEnvironment();

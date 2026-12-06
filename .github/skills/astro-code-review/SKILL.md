@@ -51,6 +51,7 @@ bash .github/skills/astro-code-review/scripts/collect.sh <scratch-dir> --full
 
 - `--full` adds `astro check`, a production build and an internal link check on `dist/`. It takes a few minutes; omit it for a quick pass and say so in the review.
 - Tools come from `npx`; nothing is added to `package.json`.
+- `review.config.json` (in this skill) declares **libraries**: self-contained directories such as `components/timeline`. The graph script exempts imports into them from the layer rule and instead reports imports that escape them; knip treats their `index.ts` as a public entry point. Add a directory here only when its own docs say it is portable.
 - Each step writes `<name>.txt` and `<name>.exit`. A non-zero exit is recorded, not fatal: read the output before concluding a tool found problems.
 
 Outputs: `meta.txt`, `graph.md` / `graph.json` / `graph.dot` (and `repo-deps.svg` if Graphviz is installed), `knip.txt`, `jscpd.txt`, `sizes.txt`, `churn.txt`, `authors.txt`, `ownership.md`, `astro-rules.md`, `untested-components.txt`, and with `--full` `astro-check.txt`, `build.txt`, `links.txt`.
